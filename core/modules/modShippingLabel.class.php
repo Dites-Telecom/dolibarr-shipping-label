@@ -26,7 +26,7 @@ class modShippingLabel extends DolibarrModules
 		$this->description = 'ModuleShippingLabelDesc';
 		$this->editor_name = 'Dites Telecom';
 		$this->editor_url = '';
-		$this->version = '1.0.0';
+		$this->version = '1.0.1';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'dolly';
 

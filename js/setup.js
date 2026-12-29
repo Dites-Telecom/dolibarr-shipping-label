@@ -48,8 +48,13 @@ jQuery(function ($) {
 	}
 
 	onClick('.shippinglabel-preview', async (name) => {
-		const image = await Bpac.preview({ template: template(name), data: config.sample });
-		$('<div>').append($('<img style="max-width: 100%; border: 1px solid #ccc">').attr({ src: image, alt: name }))
+		const blob = await Bpac.preview({ template: template(name), data: config.sample });
+		// Drawn on a canvas: the Content-Security-Policy of Dolibarr may forbid "data:" and "blob:" images.
+		const bitmap = await createImageBitmap(blob).catch(() => { throw new Bpac.BpacError('PreviewFailed', [name]); });
+		const canvas = $('<canvas role="img">').attr({ 'aria-label': name, width: bitmap.width, height: bitmap.height })
+			.css({ maxWidth: '100%', border: '1px solid #ccc' })[0];
+		canvas.getContext('2d').drawImage(bitmap, 0, 0);
+		$('<div>').append(canvas)
 			.dialog({ title: name, modal: true, width: 'auto', close() { $(this).dialog('destroy').remove(); } });
 	});
 

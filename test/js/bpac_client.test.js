@@ -103,7 +103,8 @@ test('check goes through every step and never prints', async () => {
 test('preview returns an image, needs no printer and never prints', async () => {
 	const ext = installFakeExtension(document, { printers: [] });
 	const image = await Bpac.preview({ template: TEMPLATE, data: { destinataire: ADDRESS, reference: 'X' } });
-	assert.match(image, /^data:image\//);
+	assert.equal(Buffer.from(await image.arrayBuffer()).subarray(0, 6).toString(), 'GIF89a');
+	assert.equal(image.size, 42);
 	assert.ok(!ext.calls.includes('IDocument::StartPrint'));
 });
 

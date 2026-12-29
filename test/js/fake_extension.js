@@ -25,7 +25,7 @@ function installFakeExtension(doc, options = {}) {
 		'IDocument::GetObject': ({ name }) => ({ ret: state.fields.includes(name), p: state.fields.indexOf(name) + 10 }),
 		'IObject::SetText': ({ p, text }) => { state.texts[state.fields[p - 10]] = text.replace(/\n/g, '\r\n'); return null; },
 		'IObject::GetText': ({ p }) => ({ ret: true, text: state.texts[state.fields[p - 10]] }),
-		'IDocument::GetImageData': () => ({ ret: true, image: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }),
+		'IDocument::GetImageData': () => ({ ret: true, image: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAA\r\nLAAAAAABAAEAAAIBRAA7\r\n' }),
 		'IDocument::StartPrint': () => ({ ret: true }),
 		'IDocument::PrintOut': () => ({ ret: !state.printFails }),
 		'IDocument::EndPrint': () => ({ ret: true }),

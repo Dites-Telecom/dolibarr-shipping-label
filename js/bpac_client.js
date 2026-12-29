@@ -179,7 +179,7 @@
 	const print = (job) => run(job);
 	const check = (job) => run({ ...job, copies: 0 });
 
-	/** Returns the image of a filled template as a data: URL. Needs no printer. */
+	/** Returns the image of a filled template as a Blob. Needs no printer. */
 	function preview({ template, data, height = 200 }) {
 		return exclusive(async () => {
 			await checkExtension();
@@ -187,7 +187,9 @@
 				await fill(template, data);
 				const { ret, image } = await call('IDocument::GetImageData', { type: IMAGE_BMP, width: 0, height });
 				if (!ret || !image) throw new BpacError('PreviewFailed', [template.name]);
-				return image.startsWith('data:') ? image : `data:image/bmp;base64,${image}`;
+				// The extension sends base64 text split into lines, with or without a "data:" prefix.
+				const bytes = atob(image.slice(image.indexOf(',') + 1));
+				return new Blob([Uint8Array.from(bytes, (char) => char.charCodeAt(0))]);
 			});
 		});
 	}
