@@ -1,0 +1,7 @@
+{
+    "name": "dites-telecom/dolibarr-shipping-label",
+    "description": "Development tools only. The module itself has no dependency.",
+    "license": "Apache-2.0",
+    "require-dev": { "phpunit/phpunit": "^12.0" },
+    "config": { "sort-packages": true }
+}

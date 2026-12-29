@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<phpunit bootstrap="test/phpunit/bootstrap.php" colors="true" cacheResult="false" failOnWarning="true" failOnRisky="true">
+	<testsuites><testsuite name="module"><directory>test/phpunit</directory></testsuite></testsuites>
+</phpunit>

@@ -1,0 +1,96 @@
+# ShippingLabel - en_US
+ModuleShippingLabelName = Shipping labels
+ModuleShippingLabelDesc = Prints the label of a shipment on a Brother QL label printer connected to the workstation
+ShippingLabelSetup = Shipping labels module setup
+
+# Print dialog
+ShippingLabelPrint = Print label
+ShippingLabelPrinter = Label printer
+ShippingLabelTemplate = Label template
+ShippingLabelConfirm = Print the label of shipment <b>%s</b>?
+
+# Setup page
+ShippingLabelDefaultPrinter = Default label printer
+ShippingLabelState = Status seen from this computer
+ShippingLabelOnline = Installed and online
+ShippingLabelOffline = Installed but offline
+ShippingLabelMissing = Not installed on this computer
+ShippingLabelDetected = Found on this computer: %s
+ShippingLabelUnavailable = Detection, preview and test are unavailable on this computer.
+ShippingLabelCheck = Computer check
+ShippingLabelCheckButton = Check without printing
+ShippingLabelStepExtension = Browser extension
+ShippingLabelStepComponent = b-PAC component
+ShippingLabelStepPrinter = Label printer
+ShippingLabelStepTemplate = Opening the template
+ShippingLabelStepMedia = Roll of the template
+ShippingLabelStepFields = Fields of the template
+ShippingLabelStepOk = OK
+ShippingLabelStepSkipped = not checked
+ShippingLabelTemplates = Label templates
+ShippingLabelTest = Test
+ShippingLabelTestPrint = Print a test label
+ShippingLabelFile = File
+ShippingLabelFields = Fields
+ShippingLabelOrigin = Origin
+ShippingLabelOriginShipped = shipped with the module
+ShippingLabelOriginModified = shipped, then modified
+ShippingLabelOriginUploaded = uploaded
+ShippingLabelUpload = Upload a template (.lbx)
+ShippingLabelUploadHelp = The template must hold the fields "destinataire" and "reference". To change a template, download it, edit it in P-touch Editor, then upload it under the same name.
+ShippingLabelUploaded = Template saved
+ShippingLabelReplace = Replace the template
+ShippingLabelConfirmReplace = Template %s already exists. Replace it with this file?
+ShippingLabelRestore = Restore the original template
+ShippingLabelConfirmRestore = Go back to the version of %s shipped with the module? Your modified version will be deleted.
+ShippingLabelRestored = Original template restored
+ShippingLabelDelete = Delete the template
+ShippingLabelConfirmDelete = Permanently delete template %s?
+ShippingLabelDeleted = Template deleted
+ShippingLabelOptions = Print options
+ShippingLabelCopies = Number of copies (1 to 10)
+ShippingLabelAutoCut = Automatic cut
+ShippingLabelSampleAddress = Sample Company|Attn: Mrs Hélène Durand|12 rue de l'Église|59000 LILLE
+
+# Server errors
+ShippingLabelErrorDenied = You do not have access to this shipment.
+ShippingLabelErrorStatus = A label can only be printed for a validated, in progress or closed shipment. Reload the page.
+ShippingLabelErrorDisabledTemplate = This label template is no longer enabled. Reload the page to choose another one.
+ShippingLabelErrorAddress = The delivery address has neither street nor town. Complete it before printing.
+ShippingLabelErrorPhpExtensions = The module needs the PHP extensions zip and dom.
+ShippingLabelErrorSave = Saving failed. See the Dolibarr logs.
+ShippingLabelErrorPrinterEmpty = Enter the name of the label printer.
+ShippingLabelErrorCopies = The number of copies must be between 1 and 10.
+ShippingLabelErrorUpload = No file received, or file too large for the server.
+ShippingLabelErrorTooLarge = The template is too large (%s MB at most).
+ShippingLabelErrorNotLbx = This file is not a readable P-touch template (.lbx).
+ShippingLabelErrorMissingField = The field "%s" is missing from the template.
+ShippingLabelErrorNameTooLong = The file name is longer than %s characters, extension excluded.
+ShippingLabelErrorName = The file name may only hold unaccented letters, digits, spaces, dots, dashes and underscores.
+ShippingLabelErrorExists = Template %s already exists. Confirm its replacement.
+ShippingLabelErrorUnknownTemplate = This template does not exist.
+ShippingLabelErrorIsDefault = This is the default template. Choose another default template first.
+ShippingLabelErrorShipped = A template shipped with the module cannot be deleted.
+ShippingLabelErrorNotModified = This template is already in its original version.
+
+# Texts used by JavaScript
+ShippingLabelJsNoExtension = The Brother b-PAC extension was not found. Install it in this browser, then reload the page.
+ShippingLabelJsNoComponent = The extension cannot reach b-PAC. Install the 32-bit b-PAC client component on this computer.
+ShippingLabelJsTimeout = b-PAC did not answer within 15 seconds. Check the label printer before trying again.
+ShippingLabelJsPrinterMissing = Label printer "%s" is not installed on this computer. Choose another one.
+ShippingLabelJsPrinterOffline = Label printer "%s" is offline. Check its power supply and cable.
+ShippingLabelJsTemplateOpen = b-PAC cannot open template "%s". Check that this computer can reach Dolibarr.
+ShippingLabelJsMediaUnsupported = The label printer does not support the roll of template "%s" (%s). Choose another template.
+ShippingLabelJsFieldMissing = Template "%s" has no field "%s". Contact your administrator.
+ShippingLabelJsFieldNotFilled = Template "%s" does not accept the text of field "%s". Contact your administrator.
+ShippingLabelJsPrintFailed = The label printer refused to print. Check the roll and the cover, then try again.
+ShippingLabelJsPreviewFailed = The preview of template "%s" failed.
+ShippingLabelJsUnknown = An unexpected error occurred. Reload the page and try again.
+ShippingLabelJsServer = Dolibarr did not return the address. Reload the page and try again.
+ShippingLabelJsSearching = Looking for label printers…
+ShippingLabelJsNoPrinter = No compatible Brother label printer is installed on this computer.
+ShippingLabelJsDefaultPrinterMissing = The expected label printer, "%s", is not installed on this computer. Choose one.
+ShippingLabelJsPrinting = Printing…
+ShippingLabelJsPrint = Print
+ShippingLabelJsCancel = Cancel
+ShippingLabelJsSent = Label sent to "%s" with template "%s".
