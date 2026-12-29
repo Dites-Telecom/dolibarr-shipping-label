@@ -2,7 +2,7 @@
 
 Module Dolibarr édité par **Dites Telecom**. Il imprime une étiquette d'expédition sur une imprimante Brother QL-700 branchée en USB au poste de l'utilisateur, depuis la fiche expédition.
 
-> **État : en cours de validation.** Le module est développé et testé sur un Dolibarr 24.0.3 avec une extension b-PAC simulée. Les essais sur une QL-700 réelle restent à faire, voir les [tâches](openspec/changes/add-shipping-label-printing/tasks.md).
+> **État : en cours de validation.** Le module est développé et testé sur un Dolibarr 24.0.3 avec une extension b-PAC simulée. Une première étiquette a été imprimée avec succès sur une QL-700 réelle. D'autres essais restent à faire, voir les [tâches](openspec/changes/add-shipping-label-printing/tasks.md).
 
 ## Fonctionnement
 

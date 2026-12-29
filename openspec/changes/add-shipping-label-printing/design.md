@@ -10,7 +10,7 @@ Motivation et périmètre : voir `proposal.md`. Comportement attendu : voir `spe
 - Les statuts sont `-1` annulée, `0` brouillon, `1` validée, `2` clôturée et `3` en cours.
 - Le modèle de bordereau `espadon` cherche le contact `SHIPPING` sur l'objet d'origine s'il existe, sinon sur l'expédition. Il compose ensuite le nom avec `pdfBuildThirdpartyName()` et l'adresse avec `pdf_build_address()`.
 
-Une page de test hors Dolibarr, servie par `http://localhost`, a imprimé avec succès sur une QL-700 avec un rouleau continu de 62 mm. Elle utilisait un client b-PAC écrit pour l'occasion, dont le module reprend le principe. Restent à vérifier : l'extension sur le domaine HTTPS de Dolibarr, le format DK-11208 et l'ouverture d'un modèle par une adresse du module.
+Une page de test hors Dolibarr, servie par `http://localhost`, a imprimé avec succès sur une QL-700 avec un rouleau continu de 62 mm. Elle utilisait un client b-PAC écrit pour l'occasion, dont le module reprend le principe. Le module a ensuite imprimé une étiquette depuis le serveur Dolibarr en HTTPS, avec un modèle servi par sa propre adresse. Reste à vérifier : l'impression au format DK-11208.
 
 ### Gestion des modèles PDF dans Dolibarr
 

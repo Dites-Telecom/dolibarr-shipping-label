@@ -3,10 +3,10 @@
 ## 1. Lever les risques b-PAC
 
 - [x] 1.1 Lire le contrat du SDK Brother b-PAC et consigner dans `design.md` s'il autorise la redistribution de `bpac.js` dans un module public ; résultat : conditions incompatibles avec Apache 2.0, repli appliqué (décision 2)
-- [ ] 1.2 Déposer la page de test temporaire sur le serveur Dolibarr en HTTPS et vérifier sur le poste de la QL-700 que l'extension est détectée et qu'une étiquette sort
+- [x] 1.2 Vérifier sur le poste de la QL-700, avec le serveur Dolibarr en HTTPS, que l'extension est détectée et qu'une étiquette sort ; résultat : vérifié directement avec le module 1.0.1, sans passer par la page de test temporaire
 - [x] 1.3 Servir le même modèle par un script PHP sans connexion dont l'adresse finit par `.lbx` et vérifier que b-PAC l'ouvre ; en cas d'échec, revoir la décision 6 de `design.md` avant de continuer
 - [ ] 1.4 Créer, avec `dev/build_templates.py`, le modèle par défaut DK-22205 (continu 62 mm) et le modèle DK-11208, avec les champs `destinataire` et `reference`, et vérifier par une impression qu'une adresse de sept lignes tient sans être coupée, et que le support lu par `GetMediaName` figure dans la liste de la QL-700
-- [ ] 1.5 Retirer la page de test du serveur et vérifier que son adresse répond 404
+- [x] 1.5 S'assurer qu'aucune page de test ne reste sur le serveur ; résultat : sans objet, elle n'y a jamais été déposée
 
 ## 2. Socle du module
 
