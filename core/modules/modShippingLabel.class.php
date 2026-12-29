@@ -28,7 +28,7 @@ class modShippingLabel extends DolibarrModules
 		$this->editor_url = '';
 		$this->version = '1.0.1';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
-		$this->picto = 'dolly';
+		$this->picto = 'dklabel.svg@shippinglabel';
 
 		$this->module_parts = array('hooks' => array('expeditioncard'));
 		$this->dirs = array('/shippinglabel/templates');
