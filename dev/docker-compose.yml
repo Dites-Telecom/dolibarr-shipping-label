@@ -1,0 +1,33 @@
+# Disposable Dolibarr for development and tests. Only reachable from this computer.
+name: shippinglabel-dev
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: dev-only
+      MARIADB_DATABASE: dolibarr
+    tmpfs: /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+  dolibarr:
+    image: dolibarr/dolibarr:24.0.3
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:8124:80"]
+    environment:
+      DOLI_DB_HOST: db
+      DOLI_DB_NAME: dolibarr
+      DOLI_DB_USER: root
+      DOLI_DB_PASSWORD: dev-only
+      DOLI_URL_ROOT: http://localhost:8124
+      DOLI_ADMIN_LOGIN: admin
+      DOLI_ADMIN_PASSWORD: dev-only
+      DOLI_INSTALL_AUTO: 1
+      DOLI_INIT_DEMO: 0
+      DOLI_COMPANY_NAME: Societe de test
+      DOLI_COMPANY_COUNTRYCODE: FR
+      DOLI_ENABLE_MODULES: Societe,Expedition
+    volumes:
+      - ..:/var/www/html/custom/shippinglabel:ro

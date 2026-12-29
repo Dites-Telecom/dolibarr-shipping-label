@@ -1,0 +1,15 @@
+# Left out of the archives used to install the module
+/.agents export-ignore
+/.claude export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/composer.json export-ignore
+/composer.lock export-ignore
+/dev export-ignore
+/openspec export-ignore
+/phpunit.xml export-ignore
+/test export-ignore
+
+# Line endings and binary files
+*.sh text eol=lf
+*.lbx binary

@@ -32,6 +32,6 @@ Aucune.
 
 - **Dolibarr** : module externe pour la version 24.0 et les suivantes, dépendant du module Expéditions. Aucune table n'est ajoutée : l'état des modèles utilise la table standard des modèles de documents.
 - **Postes d'impression** : Windows, pilote Brother, composant client b-PAC 32 bits et extension de navigateur à installer.
-- **Dépendances externes** : l'extension Brother b-PAC, dont le protocole n'est pas maîtrisé par le module, et la bibliothèque `bpac-js` 3.0.0, livrée avec le module.
-- **Licences** : `bpac-js` est sous MIT, mais inclut un fichier du SDK Brother. Le droit de le redistribuer reste à vérifier avant de l'ajouter au dépôt.
+- **Dépendances externes** : l'extension Brother b-PAC, dont le protocole n'est pas maîtrisé par le module,.
+- **Licences** : le module n'inclut aucun fichier de Brother, dont le contrat interdit la redistribution par les utilisateurs.
 - **Données personnelles** : l'adresse du destinataire passe du navigateur à b-PAC sur le poste ; aucun service tiers ne la reçoit.

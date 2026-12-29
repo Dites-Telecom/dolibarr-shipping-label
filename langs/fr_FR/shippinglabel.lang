@@ -1,0 +1,96 @@
+# ShippingLabel - fr_FR
+ModuleShippingLabelName = Étiquettes d'expédition
+ModuleShippingLabelDesc = Imprime l'étiquette d'une expédition sur une étiqueteuse Brother QL branchée au poste
+ShippingLabelSetup = Configuration du module Étiquettes d'expédition
+
+# Print dialog
+ShippingLabelPrint = Imprimer l'étiquette
+ShippingLabelPrinter = Étiqueteuse
+ShippingLabelTemplate = Modèle d'étiquette
+ShippingLabelConfirm = Imprimer l'étiquette de l'expédition <b>%s</b> ?
+
+# Setup page
+ShippingLabelDefaultPrinter = Étiqueteuse par défaut
+ShippingLabelState = État vu depuis ce poste
+ShippingLabelOnline = Installée et en ligne
+ShippingLabelOffline = Installée mais hors ligne
+ShippingLabelMissing = Non installée sur ce poste
+ShippingLabelDetected = Détectées sur ce poste : %s
+ShippingLabelUnavailable = La détection, l'aperçu et le test sont indisponibles sur ce poste.
+ShippingLabelCheck = Vérification du poste
+ShippingLabelCheckButton = Vérifier sans imprimer
+ShippingLabelStepExtension = Extension du navigateur
+ShippingLabelStepComponent = Composant b-PAC
+ShippingLabelStepPrinter = Étiqueteuse
+ShippingLabelStepTemplate = Ouverture du modèle
+ShippingLabelStepMedia = Rouleau du modèle
+ShippingLabelStepFields = Champs du modèle
+ShippingLabelStepOk = OK
+ShippingLabelStepSkipped = non vérifié
+ShippingLabelTemplates = Modèles d'étiquette
+ShippingLabelTest = Test
+ShippingLabelTestPrint = Imprimer une étiquette de test
+ShippingLabelFile = Fichier
+ShippingLabelFields = Champs
+ShippingLabelOrigin = Provenance
+ShippingLabelOriginShipped = livré avec le module
+ShippingLabelOriginModified = livré, puis modifié
+ShippingLabelOriginUploaded = déposé
+ShippingLabelUpload = Déposer un modèle (.lbx)
+ShippingLabelUploadHelp = Le modèle doit contenir les champs « destinataire » et « reference ». Pour modifier un modèle, téléchargez-le, modifiez-le dans P-touch Editor, puis déposez-le sous le même nom.
+ShippingLabelUploaded = Modèle enregistré
+ShippingLabelReplace = Remplacer le modèle
+ShippingLabelConfirmReplace = Le modèle %s existe déjà. Le remplacer par ce fichier ?
+ShippingLabelRestore = Rétablir le modèle d'origine
+ShippingLabelConfirmRestore = Revenir à la version de %s livrée avec le module ? Votre version modifiée sera supprimée.
+ShippingLabelRestored = Modèle d'origine rétabli
+ShippingLabelDelete = Supprimer le modèle
+ShippingLabelConfirmDelete = Supprimer définitivement le modèle %s ?
+ShippingLabelDeleted = Modèle supprimé
+ShippingLabelOptions = Options d'impression
+ShippingLabelCopies = Nombre d'exemplaires (1 à 10)
+ShippingLabelAutoCut = Coupe automatique
+ShippingLabelSampleAddress = Société Exemple|À l'attention de Mme Hélène Durand|12 rue de l'Église|59000 LILLE
+
+# Server errors
+ShippingLabelErrorDenied = Vous n'avez pas accès à cette expédition.
+ShippingLabelErrorStatus = L'étiquette ne peut être imprimée que pour une expédition validée, en cours ou clôturée. Rechargez la page.
+ShippingLabelErrorDisabledTemplate = Ce modèle d'étiquette n'est plus actif. Rechargez la page pour en choisir un autre.
+ShippingLabelErrorAddress = L'adresse de livraison n'a ni rue ni ville. Complétez-la avant d'imprimer.
+ShippingLabelErrorPhpExtensions = Le module nécessite les extensions PHP zip et dom.
+ShippingLabelErrorSave = L'enregistrement a échoué. Consultez les journaux de Dolibarr.
+ShippingLabelErrorPrinterEmpty = Indiquez le nom de l'étiqueteuse.
+ShippingLabelErrorCopies = Le nombre d'exemplaires doit être compris entre 1 et 10.
+ShippingLabelErrorUpload = Aucun fichier reçu, ou fichier trop volumineux pour le serveur.
+ShippingLabelErrorTooLarge = Le modèle est trop volumineux (%s Mo au maximum).
+ShippingLabelErrorNotLbx = Ce fichier n'est pas un modèle P-touch (.lbx) lisible.
+ShippingLabelErrorMissingField = Le champ « %s » manque dans le modèle.
+ShippingLabelErrorNameTooLong = Le nom du fichier dépasse %s caractères, sans compter l'extension.
+ShippingLabelErrorName = Le nom du fichier ne peut contenir que des lettres sans accent, des chiffres, des espaces, des points, des tirets et des soulignés.
+ShippingLabelErrorExists = Le modèle %s existe déjà. Confirmez son remplacement.
+ShippingLabelErrorUnknownTemplate = Ce modèle n'existe pas.
+ShippingLabelErrorIsDefault = Ce modèle est celui par défaut. Choisissez-en d'abord un autre par défaut.
+ShippingLabelErrorShipped = Un modèle livré avec le module ne peut pas être supprimé.
+ShippingLabelErrorNotModified = Ce modèle est déjà dans sa version d'origine.
+
+# Texts used by JavaScript
+ShippingLabelJsNoExtension = L'extension Brother b-PAC n'est pas détectée. Installez-la dans ce navigateur, puis rechargez la page.
+ShippingLabelJsNoComponent = L'extension ne peut pas joindre b-PAC. Installez le composant client b-PAC 32 bits sur ce poste.
+ShippingLabelJsTimeout = b-PAC n'a pas répondu dans les 15 secondes. Vérifiez l'étiqueteuse avant de recommencer.
+ShippingLabelJsPrinterMissing = L'étiqueteuse « %s » n'est pas installée sur ce poste. Choisissez-en une autre.
+ShippingLabelJsPrinterOffline = L'étiqueteuse « %s » est hors ligne. Vérifiez son alimentation et son câble.
+ShippingLabelJsTemplateOpen = b-PAC ne peut pas ouvrir le modèle « %s ». Vérifiez que ce poste accède à Dolibarr.
+ShippingLabelJsMediaUnsupported = L'étiqueteuse ne reconnaît pas le rouleau du modèle « %s » (%s). Choisissez un autre modèle.
+ShippingLabelJsFieldMissing = Le modèle « %s » n'a pas de champ « %s ». Prévenez votre administrateur.
+ShippingLabelJsFieldNotFilled = Le modèle « %s » n'accepte pas le texte du champ « %s ». Prévenez votre administrateur.
+ShippingLabelJsPrintFailed = L'étiqueteuse a refusé l'impression. Vérifiez le rouleau et le capot, puis recommencez.
+ShippingLabelJsPreviewFailed = L'aperçu du modèle « %s » a échoué.
+ShippingLabelJsUnknown = Une erreur inattendue est survenue. Rechargez la page et recommencez.
+ShippingLabelJsServer = Dolibarr n'a pas renvoyé l'adresse. Rechargez la page et recommencez.
+ShippingLabelJsSearching = Recherche des étiqueteuses…
+ShippingLabelJsNoPrinter = Aucune étiqueteuse Brother compatible n'est installée sur ce poste.
+ShippingLabelJsDefaultPrinterMissing = L'étiqueteuse attendue, « %s », n'est pas installée sur ce poste. Choisissez-en une.
+ShippingLabelJsPrinting = Impression en cours…
+ShippingLabelJsPrint = Imprimer
+ShippingLabelJsCancel = Annuler
+ShippingLabelJsSent = Étiquette envoyée à « %s » avec le modèle « %s ».
