@@ -8,11 +8,12 @@ Module Dolibarr édité par **Dites Telecom**. Il imprime une étiquette d'expé
 
 L'impression part du navigateur, pas du serveur : elle fonctionne donc même si l'imprimante n'est pas accessible depuis le serveur Dolibarr.
 
-1. Dolibarr fournit l'adresse du destinataire et le numéro d'expédition.
-2. La page les transmet à l'extension de navigateur Brother b-PAC.
-3. b-PAC remplit un modèle d'étiquette `.lbx` et l'imprime.
+1. L'utilisateur choisit l'étiqueteuse et le modèle dans une fenêtre, puis clique sur « Imprimer ».
+2. Dolibarr fournit l'adresse du destinataire et le numéro d'expédition.
+3. La page les transmet à l'extension de navigateur Brother b-PAC.
+4. b-PAC remplit un modèle d'étiquette `.lbx` et l'imprime.
 
-Le format de rouleau est configurable. Le format par défaut est le DK-11208 (38 × 90 mm).
+L'imprimante et les modèles d'étiquette se règlent dans le panneau d'administration du module. Le modèle par défaut, livré avec le module, correspond à un rouleau continu de 62 mm (DK-22205). Il peut être téléchargé, modifié dans P-touch Editor et redéposé.
 
 ## Prérequis
 
