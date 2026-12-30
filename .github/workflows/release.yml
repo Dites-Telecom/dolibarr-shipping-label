@@ -1,0 +1,129 @@
+# Publishes a version of the module. See "Publier une version" in README.md.
+name: Release
+run-name: Release ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, as X.Y.Z (example 1.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One release at a time
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  check:
+    name: Check the version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the main branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases are published from main. Run the workflow again and select this branch."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # With the tags
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node dev/release.js check "$VERSION"
+
+  test:
+    name: Run the tests
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: JavaScript tests
+        run: node --test test/js/*.test.js
+      - name: Start Dolibarr
+        run: |
+          docker run --rm -v "$PWD:/app" composer:2 install --ignore-platform-reqs --no-progress
+          docker compose -f dev/docker-compose.yml up -d
+          timeout 300 sh -c 'until curl -sf -o /dev/null http://localhost:8124/; do sleep 3; done'
+      - name: PHP tests
+        run: sh dev/phpunit.sh
+      - name: Dolibarr logs
+        if: failure()
+        run: docker compose -f dev/docker-compose.yml logs --tail 200
+
+  tag:
+    name: Build the ZIP and push the tag
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # With the tags
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Build and check the ZIP
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node dev/release.js build "$VERSION" dist
+      # Before the push: once the tag is public, "Publish the release" can always be run again.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+      # All or nothing. Refused if main has changed since the tests.
+      - name: Push the commit and the tag
+        run: git push --atomic origin HEAD:refs/heads/main "refs/tags/v$VERSION"
+
+  publish:
+    name: Publish the release
+    needs: tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      # gh publishes the release only once both files are attached.
+      - name: Create the release
+        run: |
+          draft=$(gh release view "v$VERSION" --json isDraft --jq .isDraft || true)
+          if [ "$draft" = false ]; then
+            echo "::notice::Version $VERSION is already published. Nothing was changed."
+            exit 0
+          fi
+          if [ "$draft" = true ]; then
+            gh release delete "v$VERSION" --yes # Left by a failed attempt. The tag is kept.
+          fi
+          gh release create "v$VERSION" "dist/module_shippinglabel-$VERSION.zip" dist/version.txt \
+            --verify-tag --latest --generate-notes --title "$VERSION"

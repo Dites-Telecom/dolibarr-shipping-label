@@ -17,8 +17,9 @@ class modShippingLabel extends DolibarrModules
 	{
 		$this->db = $db;
 
-		// Development range. A definitive number must be reserved before any public release.
-		$this->numero = 500100;
+		// Picked at random above 500000, the range that Dolibarr leaves free. Do not change it: it identifies the module.
+		// https://wiki.dolibarr.org/index.php/List_of_modules_id
+		$this->numero = 892299;
 		$this->rights_class = 'shippinglabel';
 		$this->family = 'products';
 		$this->module_position = '90';
@@ -26,7 +27,9 @@ class modShippingLabel extends DolibarrModules
 		$this->description = 'ModuleShippingLabelDesc';
 		$this->editor_name = 'Dites Telecom';
 		$this->editor_url = '';
-		$this->version = '1.1.0';
+		$this->version = '1.1.1';
+		// Read by Dolibarr when an administrator looks for updates. Attached to each release by .github/workflows/release.yml.
+		$this->url_last_version = 'https://github.com/Dites-Telecom/dolibarr-shipping-label/releases/latest/download/version.txt';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'dklabel.svg@shippinglabel';
 
