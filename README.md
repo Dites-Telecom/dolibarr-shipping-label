@@ -68,7 +68,26 @@ Les versions 1.1.0 et antérieures ne signalent pas les mises à jour : installe
 
 ### Accès aux modèles
 
-b-PAC télécharge les modèles à une adresse comme `…/custom/shippinglabel/public/template.php/1/DK-22205.lbx`, sans connexion à Dolibarr. Toute personne qui connaît ou devine cette adresse peut donc lire un modèle, même inactif. Les modèles livrés ne contiennent aucune donnée de client. Dans les vôtres, ne laissez ni vraie adresse ni information confidentielle, y compris dans les textes d'exemple. Apache accepte cette forme d'adresse par défaut. Avec nginx, le bloc PHP doit gérer `PATH_INFO`, avec `fastcgi_split_path_info`. Pour le vérifier, ouvrez cette adresse dans un navigateur : le fichier doit se télécharger.
+b-PAC télécharge les modèles à une adresse comme `…/custom/shippinglabel/public/template.php/1/DK-22205.lbx`, sans connexion à Dolibarr. Toute personne qui connaît ou devine cette adresse peut donc lire un modèle, même inactif. Les modèles livrés ne contiennent aucune donnée de client. Dans les vôtres, ne laissez ni vraie adresse ni information confidentielle, y compris dans les textes d'exemple. Apache accepte cette forme d'adresse par défaut. Avec nginx, le bloc PHP doit gérer `PATH_INFO`, avec `fastcgi_split_path_info`.
+
+Pour le vérifier, lancez cette commande depuis un poste d'impression, avec l'adresse de votre Dolibarr. Elle doit afficher `200` :
+
+```shell
+curl.exe -s -o NUL -w "%{http_code}" https://dolibarr.example.com/custom/shippinglabel/public/template.php/1/DK-22205.lbx
+```
+
+Un essai dans le navigateur ne suffit pas : il peut répondre lui-même à une authentification SSO, même en navigation privée, alors que b-PAC ne le peut pas.
+
+**Avec une authentification SSO devant Dolibarr**, sur le serveur web ou sur un proxy, excluez-en le chemin `/custom/shippinglabel/public/template.php` et tout ce qui le suit. b-PAC télécharge les modèles lui-même, sans passer par le navigateur : il n'a ni sa session ni son authentification. Avec Apache et un SSO Kerberos ou OpenID Connect, ajoutez ce bloc après celui qui active le SSO :
+
+```apache
+<Location "/custom/shippinglabel/public/template.php">
+    AuthType None
+    Require all granted
+</Location>
+```
+
+Adaptez le chemin si Dolibarr est dans un sous-dossier. N'excluez rien d'autre : le reste du module doit garder le SSO. Pour limiter l'accès à vos postes, remplacez `Require all granted` par `Require ip` suivi de leurs adresses.
 
 ## Préparer un poste d'impression
 
@@ -138,7 +157,7 @@ Sur le poste d'impression :
 | b-PAC n'a pas répondu dans les 15 secondes. Vérifiez l'étiqueteuse avant de recommencer. | Regardez si l'étiquette est sortie avant de recommencer. |
 | L'étiqueteuse « %s » n'est pas installée sur ce poste. Choisissez-en une autre. | Choisissez une étiqueteuse installée. |
 | L'étiqueteuse « %s » est hors ligne. Vérifiez son alimentation et son câble. | Vérifiez l'alimentation et le câble. |
-| b-PAC ne peut pas ouvrir le modèle « %s ». Vérifiez que ce poste accède à Dolibarr. | Vérifiez l'adresse du modèle, voir « Installation ». |
+| b-PAC ne peut pas ouvrir le modèle « %s ». Vérifiez que ce poste accède à Dolibarr. | Vérifiez l'adresse du modèle et son exclusion d'un éventuel SSO, voir « Accès aux modèles ». |
 | L'étiqueteuse ne reconnaît pas le rouleau du modèle « %s » (%s). Choisissez un autre modèle. | Choisissez un modèle prévu pour cette étiqueteuse. |
 | Le modèle « %s » n'a pas de champ « %s ». Prévenez votre administrateur. | Corrigez le modèle dans P-touch Editor. |
 | Le modèle « %s » n'accepte pas le texte du champ « %s ». Prévenez votre administrateur. | L'objet nommé doit être un texte. |
