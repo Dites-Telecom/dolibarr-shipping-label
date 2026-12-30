@@ -2,7 +2,7 @@
 
 Module Dolibarr édité par **Dites Telecom**. Il imprime des étiquettes d'expédition et d'adresse sur une imprimante Brother QL-700 branchée en USB au poste de l'utilisateur : depuis une expédition, un tiers, un contact, ou avec une adresse libre.
 
-> **État : en cours de validation.** Le module est développé et testé sur un Dolibarr 24.0.4 avec une extension b-PAC simulée. Une première étiquette a été imprimée avec succès sur une QL-700 réelle. D'autres essais restent à faire, voir les [tâches de l'étiquette d'expédition](openspec/changes/add-shipping-label-printing/tasks.md) et [celles des étiquettes d'adresse](openspec/changes/add-address-label-printing/tasks.md).
+> **État : validé sur des imprimantes réelles.** Le module est testé sur un Dolibarr 24.0.4 avec une extension b-PAC simulée. Il a aussi été essayé sur un Dolibarr 24.0.0 avec b-PAC 3.4 : `DK-22205` imprimé sur une QL-720NW, `DK-11208` sur une QL-700.
 
 ## Fonctionnement
 
@@ -103,13 +103,14 @@ La détection, l'aperçu, le test et la vérification demandent b-PAC sur le pos
 
 **Modifier un modèle livré :** téléchargez-le depuis le panneau, modifiez-le dans P-touch Editor, enregistrez-le au format `.lbx` sous le même nom, puis redéposez-le et confirmez le remplacement. « Rétablir le modèle d'origine » annule vos modifications. Un modèle livré que vous avez modifié garde son format lors d'une mise à jour du module : rétablissez l'original pour obtenir le nouveau, par exemple `DK-22205` passé de 62 × 29 mm à 100 × 62 mm.
 
-**Créer un modèle :**
+**Créer un modèle :** le plus simple est de partir d'une copie de `DK-22205`, dont le champ `destinataire` est déjà réglé, et de l'enregistrer sous un autre nom. Sinon :
 
 1. Dans P-touch Editor, choisissez l'étiqueteuse et le rouleau.
 2. Ajoutez deux objets texte. Dans leurs propriétés, nommez-les exactement `destinataire` et `reference`.
-3. Donnez à `destinataire` un cadre assez grand pour sept lignes, avec réduction automatique du texte.
+3. Dans les propriétés de texte de `destinataire`, choisissez « Taille de cadre fixe » et la réduction automatique du texte, puis agrandissez le cadre pour sept lignes, sur toute la largeur de l'étiquette. Avec « Taille libre », les lignes longues sont coupées à l'impression, sans message.
 4. Enregistrez au format `.lbx`. Le nom du fichier, de 50 caractères au plus et sans accent, devient celui du modèle.
 5. Déposez le fichier dans le panneau, contrôlez l'aperçu, puis activez le modèle.
+6. Imprimez une adresse de sept lignes, dont une de 38 caractères, et vérifiez qu'elle est entière : l'adresse d'exemple de l'aperçu est trop courte pour le montrer.
 
 ## Écriture de l'adresse
 
@@ -229,10 +230,9 @@ Il ne remplace pas un test d'intrusion. Les constats « à confirmer » et la co
 Le projet utilise [OpenSpec](https://github.com/Fission-AI/OpenSpec) :
 
 ```shell
-openspec show add-shipping-label-printing
-openspec show add-address-label-printing
-openspec validate add-shipping-label-printing --strict
-openspec validate add-address-label-printing --strict
+openspec list --specs
+openspec show label-printing --type spec
+openspec validate --specs --strict
 ```
 
 ## Licence

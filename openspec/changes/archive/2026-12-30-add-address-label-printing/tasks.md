@@ -2,7 +2,7 @@
 
 ## 1. Lever le risque b-PAC
 
-- [ ] 1.1 Sur le poste de la QL-700, remplir le champ `reference` de DK-22205 avec un texte vide par le client b-PAC et vérifier que l'aperçu ne montre ni référence ni texte d'exemple, sans erreur « n'accepte pas le texte » ; en cas d'échec, appliquer le repli prévu dans `design.md` et l'y consigner
+- [x] 1.1 Sur le poste de la QL-700, remplir le champ `reference` de DK-22205 avec un texte vide par le client b-PAC et vérifier que l'aperçu ne montre ni référence ni texte d'exemple, sans erreur « n'accepte pas le texte » ; en cas d'échec, appliquer le repli prévu dans `design.md` et l'y consigner ; résultat : texte vide accepté et relu vide avec b-PAC 3.4, l'aperçu ne montre ni référence ni texte d'exemple, repli inutile
 
 ## 2. Contenu et accès aux données
 
@@ -36,7 +36,7 @@
 
 - [x] 6.1 Augmenter la version du module, adapter sa description, documenter la réactivation dans le README et vérifier la mise à jour depuis la version précédente, réglages et modèles conservés
 - [x] 6.2 Lancer toutes les commandes de test documentées dans le README et vérifier qu'elles réussissent
-- [ ] 6.3 Sur le poste de la QL-700, imprimer l'étiquette d'un tiers, d'un contact rattaché, d'un contact sans tiers, d'une adresse libre en France et d'une autre à l'étranger, puis d'une expédition en deux exemplaires, et vérifier le contenu, l'emplacement vide de la référence et le nombre d'étiquettes sorties
+- [x] 6.3 Sur le poste de la QL-700, imprimer l'étiquette d'un tiers, d'un contact rattaché, d'un contact sans tiers, d'une adresse libre en France et d'une autre à l'étranger, puis d'une expédition en deux exemplaires, et vérifier le contenu, l'emplacement vide de la référence et le nombre d'étiquettes sorties ; résultat : conforme, imprimé sur une QL-720NW avec DK-22205 depuis ce poste
 
 ## Workflow follow-up
 

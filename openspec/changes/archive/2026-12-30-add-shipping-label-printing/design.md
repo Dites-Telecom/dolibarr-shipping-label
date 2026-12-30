@@ -10,7 +10,7 @@ Motivation et périmètre : voir `proposal.md`. Comportement attendu : voir `spe
 - Les statuts sont `-1` annulée, `0` brouillon, `1` validée, `2` clôturée et `3` en cours.
 - Le modèle de bordereau `espadon` cherche le contact `SHIPPING` sur l'objet d'origine s'il existe, sinon sur l'expédition. Il compose ensuite le nom avec `pdfBuildThirdpartyName()` et l'adresse avec `pdf_build_address()`.
 
-Une page de test hors Dolibarr, servie par `http://localhost`, a imprimé avec succès sur une QL-700 avec un rouleau continu de 62 mm. Elle utilisait un client b-PAC écrit pour l'occasion, dont le module reprend le principe. Le module a ensuite imprimé une étiquette depuis le serveur Dolibarr en HTTPS, avec un modèle servi par sa propre adresse. Reste à vérifier : l'impression en paysage, qui concerne les deux modèles livrés.
+Une page de test hors Dolibarr, servie par `http://localhost`, a imprimé avec succès sur une QL-700 avec un rouleau continu de 62 mm. Elle utilisait un client b-PAC écrit pour l'occasion, dont le module reprend le principe. Le module a ensuite imprimé une étiquette depuis le serveur Dolibarr en HTTPS, avec un modèle servi par sa propre adresse. L'impression en paysage est vérifiée pour les deux modèles livrés : DK-22205 sur une QL-720NW, DK-11208 sur une QL-700.
 
 ### Gestion des modèles PDF dans Dolibarr
 
@@ -198,7 +198,7 @@ Le champ `destinataire` utilise un cadre fixe (`FIXEDFRAME`) sans retour à la l
 
 ## Risks / Trade-offs
 
-- [L'impression en paysage n'a jamais été testée] → L'image rendue par b-PAC est correcte et le support est reconnu comme « 62mm » ; l'essai sur la QL-700 reste à faire avant la mise en service (tâche 1.4).
+- [DK-22205 n'a pas été imprimé en paysage sur une QL-700] → Accepté : l'étiquette est conforme sur une QL-720NW, et la QL-700 reconnaît le support du modèle (tâche 1.4).
 - [Une étiquette consomme 3,4 fois plus de rouleau qu'à 29 mm] → Accepté pour la lisibilité ; un modèle plus court peut être déposé.
 - [Un DK-22205 déjà modifié et redéposé garde l'ancien format] → Comportement voulu ; « Rétablir le modèle d'origine » donne le nouveau, ce que le README signale.
 - [L'extension refuse le domaine de Dolibarr] → Vérifié avant tout autre développement (tâche 1.2).
