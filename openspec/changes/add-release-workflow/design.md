@@ -97,6 +97,7 @@ La redirection de GitHub vers un fichier de release a été suivie avec succès 
 - [Renommer ou rendre privé le dépôt] → un renommage est redirigé par GitHub ; un dépôt privé rendrait la recherche muette.
 - [Serveur sans accès à Internet] → Dolibarr peut répondre qu'aucune mise à jour n'existe plutôt que signaler l'échec ; ce comportement vient de Dolibarr et est indiqué dans le README.
 - [`checkForUpdate()` change dans Dolibarr] → des tests PHP l'exécutent dans le Dolibarr de test. Comme il refuse les adresses locales, un faux proxy répond à la place d'Internet.
+- [Un autre module utilise le même numéro] → peu probable avec un tirage au hasard parmi près de 500 000 numéros, mais aucune réservation ne le garantit. Une diffusion sur DoliStore demanderait un numéro réservé.
 - [Test complet possible seulement sur GitHub] → la logique est testée localement ; la première release sert de validation finale.
 
 ## Migration Plan

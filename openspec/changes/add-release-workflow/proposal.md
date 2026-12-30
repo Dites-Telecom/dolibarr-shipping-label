@@ -33,4 +33,4 @@ Aucune.
 - **GitHub** : le workflow pousse directement un commit sur `main`, qui n'est pas protégée aujourd'hui. Si elle le devient, il faudra prévoir une exception.
 - **Installations existantes** : les versions 1.1.0 et antérieures ne connaissent pas le contrôle de mise à jour. Elles doivent être mises à jour une première fois à la main.
 - **Réseau** : la recherche de mises à jour fait appeler GitHub par le serveur Dolibarr, qui lui révèle son adresse IP. Dolibarr en avertit déjà l'administrateur. Aucune donnée du module n'est envoyée.
-- **Prérequis à la première release** : remplacer le numéro de module provisoire `500100` par un numéro réservé auprès de Dolibarr, comme le demande le descripteur.
+- **Prérequis à la première release** : remplacer le numéro de module provisoire `500100`. Le numéro `892299` a été tiré au hasard dans la plage supérieure à 500000, que Dolibarr laisse libre sans réservation. Un module de cette plage ne peut pas être proposé sur DoliStore.
