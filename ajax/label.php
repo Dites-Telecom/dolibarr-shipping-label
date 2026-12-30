@@ -4,9 +4,15 @@
  */
 
 /**
- * Returns, as JSON, the text to print on the label of a shipment.
- * Parameters: id (shipment), template (name of an enabled template).
+ * Returns, as JSON, the text to print on a label.
+ * Parameters: template (name of an enabled template), element ("shipment" by default, "societe", "contact" or "free"),
+ * and id, or the fields of ShippingLabelAddress for "free". These are only accepted by POST, with a token:
+ * the web server would log them in an URL.
  */
+
+if (!defined('CSRFCHECK_WITH_TOKEN')) {
+	define('CSRFCHECK_WITH_TOKEN', '1');	// Only applies to POST requests here
+}
 
 if (!defined('NOTOKENRENEWAL')) {
 	define('NOTOKENRENEWAL', '1');
@@ -36,47 +42,62 @@ if (!$res) {
  * @var Translate $langs
  * @var User $user
  */
-require_once dirname(__DIR__).'/class/shippinglabelcontent.class.php';
+require_once dirname(__DIR__).'/class/shippinglabeladdress.class.php';
 require_once dirname(__DIR__).'/class/shippinglabeltemplates.class.php';
+require_once dirname(__DIR__).'/lib/shippinglabel.lib.php';
 
 $langs->loadLangs(array('companies', 'shippinglabel@shippinglabel'));
 top_httphead('application/json');
 header('Cache-Control: no-store');
 
-/**
- * @param int                  $status HTTP status
- * @param array<string,string> $data   Data to send
- * @return never
- */
-function shippinglabel_reply($status, $data)
-{
-	http_response_code($status);
-	print json_encode($data, JSON_UNESCAPED_UNICODE);
-	exit;
-}
-
-$denied = array('error' => $langs->transnoentities('ShippingLabelErrorDenied'));
-
-if (!isModEnabled('shippinglabel') || !empty($user->socid) || !$user->hasRight('expedition', 'lire')) {
-	shippinglabel_reply(403, $denied);
-}
-
-// Same check as the shipment card: entity, and sales representative when the user only sees their own customers.
-$shipment = new Expedition($db);
+$element = GETPOST('element', 'aZ09');
+$element = $element ? $element : 'shipment';
 $id = GETPOSTINT('id');
-if ($id <= 0 || !restrictedArea($user, 'expedition', $id, '', '', 'fk_soc', 'rowid', 0, 1) || $shipment->fetch($id) <= 0) {
+$isShipment = $element === 'shipment';
+$denied = array('error' => $langs->transnoentities($isShipment ? 'ShippingLabelErrorDenied' : 'ShippingLabelErrorRecordDenied'));
+
+if (!isModEnabled('shippinglabel') || !empty($user->socid)) {
 	shippinglabel_reply(403, $denied);
 }
-if (!ShippingLabelContent::isPrintable($shipment)) {
-	shippinglabel_reply(409, array('error' => $langs->transnoentities('ShippingLabelErrorStatus')));
+
+$record = null;
+if ($isShipment) {
+	// Same check as the shipment card: entity, and sales representative when the user only sees their own customers.
+	$record = new Expedition($db);
+	if ($id <= 0 || !$user->hasRight('expedition', 'lire')
+		|| !restrictedArea($user, 'expedition', $id, '', '', 'fk_soc', 'rowid', 0, 1) || $record->fetch($id) <= 0) {
+		shippinglabel_reply(403, $denied);
+	}
+	if (!ShippingLabelContent::isPrintable($record)) {
+		shippinglabel_reply(409, array('error' => $langs->transnoentities('ShippingLabelErrorStatus')));
+	}
+} elseif (in_array($element, array('societe', 'contact'), true)) {
+	$record = shippinglabel_fetch_record($db, $user, $element, $id);
+	if (!$record) {
+		shippinglabel_reply(403, $denied);
+	}
+} elseif ($element !== 'free' || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+	shippinglabel_reply(400, array('error' => $langs->transnoentities('ShippingLabelErrorRequest')));
 }
+
 $templates = new ShippingLabelTemplates($db);
 if (!in_array(GETPOST('template', 'alphanohtml'), $templates->getEnabledNames(), true)) {
 	shippinglabel_reply(409, array('error' => $langs->transnoentities('ShippingLabelErrorDisabledTemplate')));
 }
 
 try {
-	shippinglabel_reply(200, ShippingLabelContent::build($shipment, $mysoc, $langs));
+	if ($isShipment) {
+		$label = ShippingLabelContent::build($record, $mysoc, $langs);
+	} elseif ($record) {
+		$label = ShippingLabelContent::buildForRecord($record, $mysoc, $langs);
+	} else {
+		$fields = array();
+		foreach (array_merge(array('kind', 'civility_code', 'country_id', 'state_id'), ShippingLabelAddress::FIELDS) as $name) {
+			$fields[$name] = (string) GETPOST($name, 'nohtml', 2);	// Keeps quotation marks
+		}
+		$label = ShippingLabelAddress::build($db, $fields, $mysoc, $langs);
+	}
+	shippinglabel_reply(200, $label);
 } catch (ShippingLabelException $e) {
 	shippinglabel_reply(422, array('error' => $e->translate($langs)));
 }

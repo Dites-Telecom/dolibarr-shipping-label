@@ -17,7 +17,7 @@ const zlib = require('node:zlib');
 const MODULE = 'shippinglabel';
 const DESCRIPTOR = 'core/modules/modShippingLabel.class.php';
 // What the module is made of. Anything else must be left out of the archive with export-ignore, in .gitattributes.
-const CONTENT = ['LICENSE', 'README.md', 'admin', 'ajax', 'class', 'core', 'img', 'js', 'langs', 'lib', 'public', 'templates'];
+const CONTENT = ['LICENSE', 'README.md', 'admin', 'ajax', 'class', 'core', 'img', 'js', 'labels.php', 'langs', 'lib', 'public', 'templates'];
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 

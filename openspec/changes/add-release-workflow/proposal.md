@@ -31,6 +31,6 @@ Aucune.
 - **Code** : nouveau workflow dans `.github/`, script de release et ses tests, une propriété dans le descripteur du module, `.gitattributes` et README. Les fonctions d'impression ne changent pas.
 - **Version** : seul le workflow modifie la version du module. Les autres changements ne doivent plus l'augmenter à la main.
 - **GitHub** : le workflow pousse directement un commit sur `main`, qui n'est pas protégée aujourd'hui. Si elle le devient, il faudra prévoir une exception.
-- **Installations existantes** : les versions 1.0.1 et antérieures ne connaissent pas le contrôle de mise à jour. Elles doivent être mises à jour une première fois à la main.
+- **Installations existantes** : les versions 1.1.0 et antérieures ne connaissent pas le contrôle de mise à jour. Elles doivent être mises à jour une première fois à la main.
 - **Réseau** : la recherche de mises à jour fait appeler GitHub par le serveur Dolibarr, qui lui révèle son adresse IP. Dolibarr en avertit déjà l'administrateur. Aucune donnée du module n'est envoyée.
 - **Prérequis à la première release** : remplacer le numéro de module provisoire `500100` par un numéro réservé auprès de Dolibarr, comme le demande le descripteur.

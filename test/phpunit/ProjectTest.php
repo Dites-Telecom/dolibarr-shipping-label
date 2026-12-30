@@ -80,7 +80,7 @@ final class ProjectTest extends TestCase
 	private function sources(array $extensions): array
 	{
 		$files = array();
-		foreach (array('admin', 'ajax', 'class', 'core/modules', 'js', 'lib', 'public') as $dir) {
+		foreach (array('.', 'admin', 'ajax', 'class', 'core/modules', 'js', 'lib', 'public') as $dir) {
 			$files = array_merge($files, glob(self::ROOT.'/'.$dir.'/*.{'.implode(',', $extensions).'}', GLOB_BRACE));
 		}
 		$this->assertNotEmpty($files);

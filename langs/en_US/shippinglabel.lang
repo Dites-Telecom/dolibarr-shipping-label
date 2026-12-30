@@ -1,6 +1,6 @@
 # ShippingLabel - en_US
 ModuleShippingLabelName = Shipping labels
-ModuleShippingLabelDesc = Prints the label of a shipment on a Brother QL label printer connected to the workstation
+ModuleShippingLabelDesc = Prints shipping and address labels on a Brother QL label printer connected to the workstation
 ShippingLabelSetup = Shipping labels module setup
 
 # Print dialog
@@ -8,6 +8,20 @@ ShippingLabelPrint = Print label
 ShippingLabelPrinter = Label printer
 ShippingLabelTemplate = Label template
 ShippingLabelConfirm = Print the label of shipment <b>%s</b>?
+ShippingLabelPrintAddress = Print address label
+ShippingLabelConfirmAddress = Print the address label of <b>%s</b>?
+
+# Page of the Tools menu
+ShippingLabelPage = Print labels
+ShippingLabelPageHelp = With this tool, you can print a label with any address. Fill in the address, choose the label printer and the template, then click on button <b>%s</b>. The address is not saved.
+ShippingLabelFromThirdparty = Start from a third party (optional)
+ShippingLabelPerson = Individual
+ShippingLabelCompany = Company
+ShippingLabelRecipient = Recipient or department
+ShippingLabelApartment = Apartment, floor
+ShippingLabelBuilding = Building, residence
+ShippingLabelStreet = Number and street
+ShippingLabelPlace = Locality, PO box
 
 # Setup page
 ShippingLabelDefaultPrinter = Default label printer
@@ -57,6 +71,10 @@ ShippingLabelErrorDenied = You do not have access to this shipment.
 ShippingLabelErrorStatus = A label can only be printed for a validated, in progress or closed shipment. Reload the page.
 ShippingLabelErrorDisabledTemplate = This label template is no longer enabled. Reload the page to choose another one.
 ShippingLabelErrorAddress = The delivery address has neither street nor town. Complete it before printing.
+ShippingLabelErrorRecordDenied = You do not have access to this record.
+ShippingLabelErrorRecordAddress = The address of this record has neither street nor town. Complete it before printing.
+ShippingLabelErrorRequest = The request is not valid. Reload the page and try again.
+ShippingLabelErrorRequired = Fill in the field "%s".
 ShippingLabelErrorPhpExtensions = The module needs the PHP extensions zip and dom.
 ShippingLabelErrorSave = Saving failed. See the Dolibarr logs.
 ShippingLabelErrorPrinterEmpty = Enter the name of the label printer.
@@ -87,6 +105,8 @@ ShippingLabelJsPrintFailed = The label printer refused to print. Check the roll 
 ShippingLabelJsPreviewFailed = The preview of template "%s" failed.
 ShippingLabelJsUnknown = An unexpected error occurred. Reload the page and try again.
 ShippingLabelJsServer = Dolibarr did not return the address. Reload the page and try again.
+ShippingLabelJsLineTooLong = Line "%s" is longer than the 38 characters allowed by La Poste.
+ShippingLabelJsPrefill = Dolibarr did not return the data of this record. Try again or type the address.
 ShippingLabelJsSearching = Looking for label printers…
 ShippingLabelJsNoPrinter = No compatible Brother label printer is installed on this computer.
 ShippingLabelJsDefaultPrinterMissing = The expected label printer, "%s", is not installed on this computer. Choose one.

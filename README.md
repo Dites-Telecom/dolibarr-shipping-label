@@ -1,17 +1,45 @@
 # Étiquettes d'expédition pour Dolibarr
 
-Module Dolibarr édité par **Dites Telecom**. Il imprime une étiquette d'expédition sur une imprimante Brother QL-700 branchée en USB au poste de l'utilisateur, depuis la fiche expédition.
+Module Dolibarr édité par **Dites Telecom**. Il imprime des étiquettes d'expédition et d'adresse sur une imprimante Brother QL-700 branchée en USB au poste de l'utilisateur : depuis une expédition, un tiers, un contact, ou avec une adresse libre.
 
-> **État : en cours de validation.** Le module est développé et testé sur un Dolibarr 24.0.3 avec une extension b-PAC simulée. Une première étiquette a été imprimée avec succès sur une QL-700 réelle. D'autres essais restent à faire, voir les [tâches](openspec/changes/add-shipping-label-printing/tasks.md).
+> **État : en cours de validation.** Le module est développé et testé sur un Dolibarr 24.0.3 avec une extension b-PAC simulée. Une première étiquette a été imprimée avec succès sur une QL-700 réelle. D'autres essais restent à faire, voir les [tâches de l'étiquette d'expédition](openspec/changes/add-shipping-label-printing/tasks.md) et [celles des étiquettes d'adresse](openspec/changes/add-address-label-printing/tasks.md).
 
 ## Fonctionnement
 
 L'impression part du navigateur, pas du serveur : elle fonctionne donc même si l'imprimante n'est pas accessible depuis le serveur Dolibarr.
 
 1. Sur une expédition validée, en cours ou clôturée, l'utilisateur clique sur « Imprimer l'étiquette ».
-2. Il choisit l'étiqueteuse et le modèle dans une fenêtre, puis clique sur « Imprimer ».
+2. Il choisit l'étiqueteuse, le modèle et le nombre d'exemplaires dans une fenêtre, puis clique sur « Imprimer ».
 3. Dolibarr fournit le nom et l'adresse du destinataire, ainsi que le numéro d'expédition.
 4. La page les transmet à l'extension de navigateur Brother b-PAC, qui remplit un modèle d'étiquette `.lbx` et l'imprime.
+
+### Imprimer l'adresse d'un tiers ou d'un contact
+
+Une icône d'imprimante précède l'adresse, sur ordinateur, à trois endroits : la fiche d'un tiers, la fiche d'un contact et chaque ligne de la liste des contacts d'un tiers (colonne « Adresse »). Elle ouvre la même fenêtre que l'expédition.
+
+- L'étiquette porte le nom et l'adresse enregistrés sur la fiche, sans référence. Pour un contact, le nom de son tiers est imprimé au-dessus. Pour corriger l'adresse avant d'imprimer, utilisez la page ci-dessous.
+- L'icône n'apparaît que si la fiche contient une rue ou une ville.
+- Il faut être un utilisateur interne et pouvoir consulter la fiche : droit de lire les tiers pour un tiers, droit de lire les contacts pour un contact. Un utilisateur limité à ses propres tiers n'imprime que ceux-là. Le droit de lire les expéditions n'est pas nécessaire.
+
+### Imprimer une adresse libre
+
+**Outils > Imprimer des étiquettes** ouvre un formulaire, accessible à tous les utilisateurs internes. L'adresse saisie n'est ni enregistrée ni journalisée.
+
+| Particulier | Professionnel |
+|---|---|
+| Titre de civilité, prénom, nom | Raison sociale |
+| Appartement, étage | Destinataire ou service |
+| Bâtiment, résidence | Bâtiment, résidence |
+| Numéro et voie | Numéro et voie |
+| Lieu-dit, boîte postale | Lieu-dit, boîte postale |
+| Code postal, ville | Code postal, ville |
+| Pays | Pays |
+
+- **Champs obligatoires :** le nom ou la raison sociale, la voie (ou le lieu-dit ou la boîte postale), la ville, et le code postal en France et outre-mer.
+- **Département ou État :** demandé seulement pour les pays dont l'adresse le comporte, comme les États-Unis ou l'Italie.
+- **Partir d'un tiers :** le choix d'un tiers, puis d'un de ses contacts, remplit le formulaire. Tout reste modifiable et la fiche n'est pas changée. Un nouveau choix remplace toute la saisie. Seuls les tiers et les contacts que l'utilisateur peut consulter sont proposés.
+- **Lignes de l'adresse reprise :** la première ligne commençant par un chiffre devient la voie ; sans chiffre, c'est la dernière. Contrôlez la répartition avant d'imprimer.
+- **Longueur :** un avertissement signale les lignes de plus de 38 caractères, sans empêcher l'impression.
 
 ## Prérequis
 
@@ -32,11 +60,11 @@ Si l'onglet indique que l'installation est impossible, il en donne la raison : d
 
 ### Mise à jour
 
-Déposez le ZIP de la nouvelle version au même endroit, puis désactivez et réactivez le module. Les réglages et les modèles déposés ou modifiés sont conservés.
+Déposez le ZIP de la nouvelle version au même endroit, puis désactivez et réactivez le module. Les réglages et les modèles déposés ou modifiés sont conservés. Sans cette réactivation, l'icône des adresses et l'entrée du menu Outils n'apparaissent pas après le passage à la version 1.1.
 
 Pour savoir si une nouvelle version existe, cliquez sur l'icône « Vérifier les mises à jour des modules externes » dans la liste des modules. Dolibarr ne le fait pas de lui-même, et ne contrôle que les modules actifs. Son serveur lit alors le numéro de la dernière version sur GitHub, qui voit son adresse IP ; aucune autre donnée n'est transmise. Sans accès à Internet, Dolibarr peut répondre qu'aucune mise à jour n'a été trouvée.
 
-La version 1.0.1 et les précédentes ne signalent pas les mises à jour : installez une première fois la nouvelle version à la main.
+Les versions 1.1.0 et antérieures ne signalent pas les mises à jour : installez une première fois la nouvelle version à la main.
 
 ### Accès aux modèles
 
@@ -56,10 +84,10 @@ Donnez le même nom Windows à l'étiqueteuse sur tous les postes : elle sera ai
 | Réglage | Effet |
 |---|---|
 | Étiqueteuse par défaut | Nom Windows de l'étiqueteuse présélectionnée. Les étiqueteuses détectées sont proposées ; un autre nom peut être saisi. |
-| État | Un modèle actif est proposé dans la fenêtre d'impression. |
+| État | Un modèle actif est proposé au moment d'imprimer. |
 | Défaut | Modèle présélectionné. Le choisir l'active. |
 | Déposer un modèle (.lbx) | Ajoute un modèle, ou remplace celui du même nom après confirmation. |
-| Nombre d'exemplaires (1 à 10) | Nombre d'étiquettes par impression. L'impression de test n'en sort qu'une. |
+| Nombre d'exemplaires (1 à 10) | Nombre d'étiquettes proposé à chaque impression, modifiable au moment d'imprimer. L'impression de test n'en sort qu'une. |
 | Coupe automatique | Coupe le rouleau après chaque étiquette. |
 
 L'icône « Aperçu » affiche l'étiquette sans l'imprimer. L'icône « Test » **imprime** une étiquette avec une adresse d'exemple. La colonne « Fichier » permet de télécharger un modèle, de supprimer un modèle déposé ou de rétablir un modèle livré.
@@ -89,12 +117,12 @@ L'adresse est imprimée selon les [règles de La Poste](https://aide.laposte.fr/
 
 | Élément | France et outre-mer | Autres pays |
 |---|---|---|
-| Société et contact | Inchangés | Inchangés |
+| Noms (société, contact, service) | Inchangés | Inchangés |
 | Adresse | Majuscules, sans accents ni ponctuation | Inchangée |
 | Ville | Majuscules, sans accents ni ponctuation | Majuscules |
 | Pays, s'il diffère de celui de votre société | Majuscules | Majuscules |
 
-Les apostrophes, les tirets, les barres obliques et le signe « & » sont conservés. La Poste admet 6 lignes en France, 7 à l'étranger, et 38 caractères par ligne : au-delà, l'adresse est imprimée en entier, sans avertissement.
+Les apostrophes, les tirets, les barres obliques et le signe « & » sont conservés. La Poste admet 6 lignes en France, 7 à l'étranger, et 38 caractères par ligne : au-delà, l'adresse est imprimée en entier. Seule la page « Imprimer des étiquettes » avertit d'une ligne trop longue.
 
 ## Messages d'erreur
 
@@ -119,12 +147,18 @@ Sur le poste d'impression :
 | Dolibarr n'a pas renvoyé l'adresse. Rechargez la page et recommencez. | Rechargez la page ; la session a pu expirer. |
 | Aucune étiqueteuse Brother compatible n'est installée sur ce poste. | Installez le pilote de l'étiqueteuse. |
 | L'étiqueteuse attendue, « %s », n'est pas installée sur ce poste. Choisissez-en une. | Choisissez-en une dans la liste. |
+| La ligne « %s » dépasse les 38 caractères admis par La Poste. | Abrégez la ligne si possible ; l'impression reste permise. |
+| Dolibarr n'a pas renvoyé les données de cette fiche. Recommencez ou saisissez l'adresse. | Choisissez de nouveau le tiers ; la session a pu expirer. |
 
 Dans Dolibarr :
 
 | Message | Que faire |
 |---|---|
 | Vous n'avez pas accès à cette expédition. | Demandez le droit de lire les expéditions. |
+| Vous n'avez pas accès à cette fiche. | Demandez le droit de lire ce tiers ou ses contacts. |
+| L'adresse de cette fiche n'a ni rue ni ville. Complétez-la avant d'imprimer. | Complétez l'adresse du tiers ou du contact. |
+| Complétez le champ « %s ». | Remplissez le champ cité de l'adresse libre. |
+| La demande n'est pas valide. Rechargez la page et recommencez. | Rechargez la page. |
 | L'étiquette ne peut être imprimée que pour une expédition validée, en cours ou clôturée. Rechargez la page. | Validez l'expédition. |
 | Ce modèle d'étiquette n'est plus actif. Rechargez la page pour en choisir un autre. | Rechargez la page. |
 | L'adresse de livraison n'a ni rue ni ville. Complétez-la avant d'imprimer. | Corrigez le contact de livraison ou le tiers. |
@@ -163,7 +197,7 @@ Le premier démarrage prend une à deux minutes. Les tests PHP activent et désa
 Seul le workflow GitHub « Release » modifie la version du module : ne la changez pas à la main.
 
 1. Sur GitHub, ouvrez **Actions > Release > Run workflow**.
-2. Gardez la branche `main` et saisissez la version, au format `X.Y.Z` de [SemVer](https://semver.org/lang/fr/), par exemple `1.1.0`. Elle doit être supérieure à la précédente. Les préversions comme `1.1.0-rc.1` ne sont pas acceptées, car Dolibarr refuse leur ZIP.
+2. Gardez la branche `main` et saisissez la version, au format `X.Y.Z` de [SemVer](https://semver.org/lang/fr/), par exemple `1.2.0`. Elle doit être supérieure à la précédente. Les préversions comme `1.2.0-rc.1` ne sont pas acceptées, car Dolibarr refuse leur ZIP.
 
 | Étape | En cas d'échec |
 |---|---|
@@ -174,7 +208,7 @@ Seul le workflow GitHub « Release » modifie la version du module : ne la chang
 
 Une version publiée ne se modifie pas : pour corriger une erreur, publiez une version supérieure.
 
-Pour essayer la fabrication du ZIP sans rien publier, lancez `node dev/release.js build 1.1.0 dist` dans une copie du dépôt : la commande y crée un commit et un tag.
+Pour essayer la fabrication du ZIP sans rien publier, lancez `node dev/release.js build 1.2.0 dist` dans une copie du dépôt : la commande y crée un commit et un tag.
 
 ## Spécifications
 
@@ -182,7 +216,9 @@ Le projet utilise [OpenSpec](https://github.com/Fission-AI/OpenSpec) :
 
 ```shell
 openspec show add-shipping-label-printing
+openspec show add-address-label-printing
 openspec validate add-shipping-label-printing --strict
+openspec validate add-address-label-printing --strict
 ```
 
 ## Licence

@@ -14,6 +14,9 @@ final class HttpTest extends TestCase
 	/** @var array<string,string> Cookie files by profile */
 	private static array $sessions = array();
 	private static Expedition $shipment;
+	/** Rights to see every third party, but no shipment */
+	private const SALES = array(array('societe', 'lire'), array('societe', 'contact'), array('societe', 'client'));
+	private static ?int $limitedId = null;
 
 	public static function setUpBeforeClass(): void
 	{
@@ -25,12 +28,16 @@ final class HttpTest extends TestCase
 			'admin' => self::login(1, true),
 			'reader' => self::login(0, true),
 			'other' => self::login(0),
-			'external' => self::login(0, true, $company->id),
+			'external' => self::login(0, true, $company->id, self::SALES),
+			'sales' => self::login(0, false, 0, self::SALES),
+			'nocontact' => self::login(0, false, 0, array(array('societe', 'lire'), array('societe', 'client'))),
+			// Only sees their own customers
+			'limited' => self::login(0, false, 0, array(array('expedition', 'lire'), array('societe', 'lire'), array('societe', 'contact')), self::$limitedId),
 		);
 	}
 
 	/** Creates a user with a random password, and logs in. */
-	private static function login(int $admin, bool $canRead = false, int $socid = 0): string
+	private static function login(int $admin, bool $canRead = false, int $socid = 0, array $rights = array(), ?int &$id = null): string
 	{
 		global $db, $user;
 		$new = new User($db);
@@ -44,6 +51,10 @@ final class HttpTest extends TestCase
 			$new->addrights(0, 'expedition', 'lire');
 			$new->addrights(0, 'societe', 'client');	// Not limited to one's own customers
 		}
+		foreach ($rights as $right) {
+			self::assertGreaterThan(0, $new->addrights(0, $right[0], $right[1]));
+		}
+		$id = $new->id;
 		if ($socid) {
 			$db->query('UPDATE '.MAIN_DB_PREFIX.'user SET fk_soc = '.$socid.' WHERE rowid = '.((int) $new->id));
 		}
@@ -80,10 +91,39 @@ final class HttpTest extends TestCase
 		return self::request(self::$sessions[$profile], $path, $post);
 	}
 
-	private static function label(string $profile, int $id, string $template = 'DK-22205'): array
+	private static function label(string $profile, int $id, string $template = 'DK-22205', string $element = ''): array
 	{
-		$reply = self::as($profile, self::MODULE.'/ajax/label.php?id='.$id.'&template='.$template);
+		$reply = self::as($profile, self::MODULE.'/ajax/label.php?id='.$id.'&template='.$template.($element ? '&element='.$element : ''));
 		return array('status' => $reply['status'], 'json' => json_decode($reply['body'], true));
+	}
+
+	/** Prints a free address with the token of the page, unless another one is given. */
+	private static function free(string $profile, array $fields = array(), ?string $token = null): array
+	{
+		if ($token === null) {
+			preg_match('/name="token" value="([^"]+)"/', self::as($profile, self::MODULE.'/labels.php')['body'], $match);
+			$token = $match[1] ?? '';
+		}
+		$reply = self::as($profile, self::MODULE.'/ajax/label.php', $fields + array(
+			'element' => 'free', 'template' => 'DK-22205', 'token' => $token, 'kind' => 'person', 'civility_code' => 'MME', 'firstname' => 'Hélène',
+			'lastname' => 'Martin', 'street' => '12, rue de l\'Église', 'zipcode' => '59650', 'town' => 'Villeneuve-d\'Ascq', 'country_id' => '1',
+		));
+		return array('status' => $reply['status'], 'json' => json_decode($reply['body'], true));
+	}
+
+	private static function address(string $profile, string $query): array
+	{
+		$reply = self::as($profile, self::MODULE.'/ajax/address.php?'.$query);
+		return array('status' => $reply['status'], 'json' => json_decode($reply['body'], true));
+	}
+
+	/** @return array{0:Societe,1:Societe} A customer of the limited user, and one of somebody else */
+	private static function customers(): array
+	{
+		global $user;
+		$own = Fixtures::company(array('name' => 'Client du commercial'));
+		self::assertGreaterThan(0, $own->add_commercial($user, self::$limitedId));
+		return array($own, Fixtures::company(array('name' => 'Client d\'un autre')));
 	}
 
 	/** Sends an action of the setup page, with the token of the page. */
@@ -131,6 +171,195 @@ final class HttpTest extends TestCase
 		$db->query('UPDATE '.MAIN_DB_PREFIX.'expedition SET entity = 2 WHERE rowid = '.((int) $foreign->id));
 		$this->assertSame(403, self::label('reader', $foreign->id)['status']);
 		$this->assertSame(403, self::label('admin', $foreign->id)['status']);
+	}
+
+	public function testLimitedUserOnlyGetsTheirOwnCustomers(): void
+	{
+		list($own, $other) = self::customers();
+		$this->assertSame(200, self::label('limited', Fixtures::shipment($own)->id)['status']);
+		$this->assertSame(200, self::label('limited', $own->id, 'DK-22205', 'societe')['status']);
+		$this->assertSame(200, self::label('limited', Fixtures::contact($own)->id, 'DK-22205', 'contact')['status']);
+		$contact = Fixtures::contact($other);
+		foreach (array(
+			self::label('limited', Fixtures::shipment($other)->id),
+			self::label('limited', $other->id, 'DK-22205', 'societe'),
+			self::label('limited', $contact->id, 'DK-22205', 'contact'),
+			self::address('limited', 'socid='.$other->id),
+			self::address('limited', 'socid='.$other->id.'&contactid='.$contact->id),
+			self::address('limited', 'socid='.$own->id.'&contactid='.$contact->id),
+		) as $i => $reply) {
+			$this->assertSame(403, $reply['status'], (string) $i);
+			$this->assertSame(array('error'), array_keys($reply['json']));
+		}
+
+		$list = self::as('limited', self::MODULE.'/labels.php')['body'];
+		$this->assertStringContainsString('Client du commercial', $list);
+		$this->assertStringNotContainsString('Client d\'un autre', html_entity_decode($list, ENT_QUOTES));
+	}
+
+	public function testRecordLabelAccess(): void
+	{
+		global $db, $user;
+		$company = Fixtures::company(array('name' => 'Client Adresse'));
+		$contact = Fixtures::contact($company, array('firstname' => 'Hélène', 'lastname' => 'Martin'));
+		$reply = self::label('sales', $company->id, 'DK-22205', 'societe');
+		$this->assertSame(array('destinataire' => "Client Adresse\n12 RUE DE L'EGLISE\n59000 LILLE", 'reference' => ''), $reply['json']);
+		$reply = self::label('sales', $contact->id, 'DK-22205', 'contact');
+		$this->assertSame("Client Adresse\nHélène Martin\nQUAI NORD\n59650 VILLENEUVE-D'ASCQ", $reply['json']['destinataire']);
+
+		$this->assertSame(200, self::label('nocontact', $company->id, 'DK-22205', 'societe')['status']);
+		$this->assertSame(403, self::label('nocontact', $contact->id, 'DK-22205', 'contact')['status']);
+		foreach (array('other', 'external') as $profile) {
+			$this->assertSame(403, self::label($profile, $company->id, 'DK-22205', 'societe')['status'], $profile);
+			$this->assertSame(403, self::label($profile, $contact->id, 'DK-22205', 'contact')['status'], $profile);
+		}
+
+		$private = Fixtures::contact($company, array('priv' => 1));
+		$this->assertSame(403, self::label('sales', $private->id, 'DK-22205', 'contact')['status']);
+		$foreign = Fixtures::company();
+		$db->query('UPDATE '.MAIN_DB_PREFIX.'societe SET entity = 2 WHERE rowid = '.((int) $foreign->id));
+		$this->assertSame(403, self::label('limited', $foreign->id, 'DK-22205', 'societe')['status']);
+
+		$this->assertSame(400, self::label('admin', $company->id, 'DK-22205', 'user')['status']);
+		$this->assertSame(409, self::label('sales', $company->id, 'DK-11208', 'societe')['status']);
+		$company->address = $company->town = '';
+		$company->update($company->id, $user);
+		$reply = self::label('sales', $company->id, 'DK-22205', 'societe');
+		$this->assertSame(422, $reply['status']);
+		$this->assertStringContainsString('L\'adresse de cette fiche', $reply['json']['error']);
+	}
+
+	public function testPrintingAnAddressChangesNothing(): void
+	{
+		global $db;
+		$company = Fixtures::company();
+		$contact = Fixtures::contact($company);
+		// Other tests may add records at the same time: only looks at these ones, and for the text of the free address
+		$read = function () use ($db, $company, $contact) {
+			$rows = array();
+			foreach (array('societe' => $company->id, 'socpeople' => $contact->id) as $table => $id) {
+				$rows[] = $db->fetch_array($db->query('SELECT * FROM '.MAIN_DB_PREFIX.$table.' WHERE rowid = '.((int) $id)));
+				$rows[] = $db->fetch_array($db->query('SELECT COUNT(*) FROM '.MAIN_DB_PREFIX.$table." WHERE address LIKE '%rue jamais enregistrée%'"));
+			}
+			return $rows;
+		};
+		$before = $read();
+		$this->assertSame(200, self::label('sales', $company->id, 'DK-22205', 'societe')['status']);
+		$this->assertSame(200, self::label('sales', $contact->id, 'DK-22205', 'contact')['status']);
+		$this->assertSame(200, self::free('sales', array('street' => '9 rue jamais enregistrée'))['status']);
+		$this->assertSame(200, self::address('sales', 'socid='.$company->id.'&contactid='.$contact->id)['status']);
+		$this->assertSame($before, $read());
+	}
+
+	public function testFreeLabelAccess(): void
+	{
+		// An internal user without any right may print, several times
+		preg_match('/name="token" value="([^"]+)"/', self::as('other', self::MODULE.'/labels.php')['body'], $match);
+		foreach (array(1, 2) as $time) {
+			$reply = self::free('other', array(), $match[1]);
+			$this->assertSame(200, $reply['status'], (string) $time);
+			$this->assertStringEndsWith("Hélène Martin\n12 RUE DE L'EGLISE\n59650 VILLENEUVE-D'ASCQ", $reply['json']['destinataire']);
+			$this->assertSame('', $reply['json']['reference']);
+		}
+		$this->assertSame(403, self::free('other', array(), '')['status']);
+		$this->assertSame(403, self::free('other', array(), 'wrong')['status']);
+		$this->assertSame(400, self::as('other', self::MODULE.'/ajax/label.php?element=free&template=DK-22205&lastname=Martin&street=1&town=Lille&zipcode=59000')['status']);
+
+		preg_match('/name="token" value="([^"]+)"|token=([0-9a-f]{20,})/', self::as('external', '/user/card.php')['body'], $match);
+		$this->assertSame(403, self::free('external', array(), end($match))['status']);
+		$this->assertStringNotContainsString('shippinglabel-page', self::as('external', self::MODULE.'/labels.php')['body']);
+
+		$reply = self::free('other', array('town' => ''));
+		$this->assertSame(422, $reply['status']);
+		$this->assertStringContainsString('Ville', $reply['json']['error']);
+		$this->assertSame(409, self::free('other', array('template' => 'DK-11208'))['status']);
+	}
+
+	public function testAddressIcon(): void
+	{
+		$company = Fixtures::company(array('name' => 'Client <b>Icône</b> & "Fils"'));
+		$first = Fixtures::contact($company, array('lastname' => 'Premier'));
+		$second = Fixtures::contact($company, array('lastname' => 'Second'));
+		$card = '/societe/card.php?socid='.$company->id;
+		$list = '/societe/contact.php?id='.$company->id;
+		$icon = static fn (string $element, int $id): string => 'ajax/label.php?element='.$element.'&id='.$id.'"';
+		$html = static fn (string $body): string => str_replace(array('&amp;', '&#38;'), '&', $body);
+
+		$body = $html(self::as('sales', $card)['body']);
+		$this->assertSame(1, substr_count($body, 'id="shippinglabel-dialog"'));
+		$this->assertStringContainsString($icon('societe', $company->id), $body);
+		$this->assertStringContainsString("Imprimer l'étiquette d'adresse", html_entity_decode($body, ENT_QUOTES));
+		$this->assertDoesNotMatchRegularExpression('/data-name="[^"]*<b>/', $body);
+		$this->assertStringContainsString('copyToClipboard', $body);
+
+		$body = $html(self::as('sales', '/contact/card.php?id='.$first->id)['body']);
+		$this->assertSame(1, substr_count($body, 'id="shippinglabel-dialog"'));
+		$this->assertStringContainsString($icon('contact', $first->id), $body);
+
+		$body = $html(self::as('sales', $list)['body']);
+		$this->assertSame(1, substr_count($body, 'id="shippinglabel-dialog"'));
+		foreach (array($icon('societe', $company->id), $icon('contact', $first->id), $icon('contact', $second->id)) as $url) {
+			$this->assertStringContainsString($url, $body);
+		}
+
+		$this->assertStringNotContainsString('shippinglabel-', self::as('external', $card)['body']);
+		$this->assertStringNotContainsString('shippinglabel-', self::as('other', $card)['body']);
+		$body = $html(self::as('nocontact', $list)['body']);
+		$this->assertStringNotContainsString('element=contact', $body);
+		$empty = Fixtures::company(array('address' => '', 'zip' => '', 'town' => ''));
+		$this->assertStringNotContainsString('shippinglabel-', self::as('sales', '/societe/card.php?socid='.$empty->id)['body']);
+	}
+
+	public function testPageOfTheToolsMenu(): void
+	{
+		global $mysoc;
+		$menu = self::as('other', '/core/tools.php?mainmenu=tools&leftmenu=')['body'];
+		$this->assertMatchesRegularExpression('~shippinglabel/labels\.php\?mainmenu=tools(&|&amp;)leftmenu=shippinglabel~', $menu);
+		$this->assertStringContainsString('Imprimer des étiquettes', html_entity_decode($menu, ENT_QUOTES));
+		$this->assertStringNotContainsString('labels.php', self::as('external', '/core/tools.php?mainmenu=tools&leftmenu=')['body']);
+
+		$body = self::as('other', self::MODULE.'/labels.php')['body'];
+		$position = 0;
+		foreach (array('kind', 'civility_code', 'firstname', 'lastname', 'company', 'recipient', 'apartment', 'building', 'street', 'place', 'zipcode', 'town', 'country_id', 'state_id') as $field) {
+			$next = strpos($body, 'name="'.$field.'"', $position);
+			$this->assertNotFalse($next, $field);
+			$position = $next;
+		}
+		foreach (array('shippinglabel_printer', 'shippinglabel_template', 'shippinglabel_copies', 'shippinglabel-submit') as $id) {
+			$next = strpos($body, 'id="'.$id.'"', $position);
+			$this->assertNotFalse($next, $id);
+			$position = $next;
+		}
+		$this->assertMatchesRegularExpression('/<option value="'.((int) $mysoc->country_id).'" selected/', $body);
+		$this->assertStringNotContainsString('shippinglabel-dialog', $body);
+		$this->assertStringNotContainsString('id="socid"', $body);
+		$this->assertStringNotContainsString('id="contactid"', $body);
+
+		$body = self::as('nocontact', self::MODULE.'/labels.php')['body'];
+		$this->assertStringContainsString('id="socid"', $body);
+		$this->assertStringNotContainsString('id="contactid"', $body);
+		$this->assertStringContainsString('id="contactid"', self::as('sales', self::MODULE.'/labels.php')['body']);
+	}
+
+	public function testAddressOfARecord(): void
+	{
+		$company = Fixtures::company(array('name' => 'Client Reprise'));
+		$contact = Fixtures::contact($company, array('lastname' => 'Reprise'));
+		$reply = self::address('sales', 'socid='.$company->id);
+		$this->assertSame('Client Reprise', $reply['json']['fields']['company']);
+		$this->assertStringContainsString('value="'.$contact->id.'"', $reply['json']['contacts']);
+		$this->assertSame('Quai nord', self::address('sales', 'socid='.$company->id.'&contactid='.$contact->id)['json']['fields']['street']);
+
+		$this->assertArrayNotHasKey('contacts', self::address('nocontact', 'socid='.$company->id)['json']);
+		$this->assertSame(403, self::address('nocontact', 'socid='.$company->id.'&contactid='.$contact->id)['status']);
+		foreach (array('other', 'external') as $profile) {
+			$this->assertSame(403, self::address($profile, 'socid='.$company->id)['status']);
+		}
+
+		global $db;
+		$this->assertSame('', self::address('other', 'country_id=1')['json']['states']);
+		$canada = dol_getIdFromCode($db, 'CA', 'c_country', 'code', 'rowid');
+		$this->assertStringContainsString('Alberta', self::address('other', 'country_id='.$canada)['json']['states']);
 	}
 
 	public function testLabelNeedsUsableData(): void

@@ -5,7 +5,7 @@
 Voir `proposal.md` pour la motivation. État du dépôt :
 
 - Il est public, sans tag, sans release et sans workflow. `main` n'est pas protégée.
-- La version figure à un seul endroit : `$this->version = '1.0.1';` dans `core/modules/modShippingLabel.class.php`.
+- La version figure à un seul endroit : `$this->version = '1.1.0';` dans `core/modules/modShippingLabel.class.php`.
 - `.gitattributes` exclut déjà des archives les tests, les outils et OpenSpec, avec `export-ignore`.
 - Les tests PHP demandent un Dolibarr complet, fourni par `dev/docker-compose.yml`. Les tests JavaScript utilisent `node --test`.
 
@@ -69,7 +69,7 @@ Il fournit `check <version>` et `build <version>`, sans dépendance. Le workflow
 
 `git archive --format=zip --prefix=shippinglabel/ HEAD`, sur le commit de version, ne prend que des fichiers versionnés et applique les `export-ignore` existants. `/.github` y est ajouté.
 
-Contrôle avant la création du tag : dossier racine unique, descripteur présent avec la bonne version, et aucun élément à la racine du module hors d'une liste autorisée (`admin`, `ajax`, `class`, `core`, `img`, `js`, `langs`, `lib`, `public`, `templates`, `LICENSE`, `README.md`). Le nom du fichier est comparé à la règle de Dolibarr par un test. Un nouveau dossier de développement oublié dans `.gitattributes` fait ainsi échouer la release au lieu d'être diffusé.
+Contrôle avant la création du tag : dossier racine unique, descripteur présent avec la bonne version, et aucun élément à la racine du module hors d'une liste autorisée (`admin`, `ajax`, `class`, `core`, `img`, `js`, `labels.php`, `langs`, `lib`, `public`, `templates`, `LICENSE`, `README.md`). Le nom du fichier est comparé à la règle de Dolibarr par un test. Un nouveau dossier de développement oublié dans `.gitattributes` fait ainsi échouer la release au lieu d'être diffusé.
 
 ### 5. Dernière version lue dans un fichier de la release
 
@@ -103,7 +103,7 @@ La redirection de GitHub vers un fichier de release a été suivie avec succès 
 
 1. Fusionner le changement dans `main` : GitHub ne propose un workflow manuel que s'il existe sur la branche par défaut.
 2. Remplacer le numéro de module provisoire.
-3. Publier la première version, au moins `1.0.2`, l'installer par ZIP et vérifier la recherche de mises à jour.
-4. Mettre à jour à la main les installations en 1.0.1.
+3. Publier la première version, au moins `1.1.1`, l'installer par ZIP et vérifier la recherche de mises à jour.
+4. Mettre à jour à la main les installations en 1.1.0 ou antérieures.
 
 Retour arrière : supprimer le workflow n'a aucun effet sur les versions publiées. Une version défectueuse est corrigée par une version supérieure. En attendant, supprimer sa release fait annoncer de nouveau la précédente.

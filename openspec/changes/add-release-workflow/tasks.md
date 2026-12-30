@@ -22,7 +22,7 @@
 
 ## 4. Première release
 
-- [ ] 4.1 Remplacer le numéro de module provisoire `500100` par le numéro réservé par Dites Telecom et vérifier que le module s'active et garde ses réglages après la mise à jour depuis la 1.0.1
+- [ ] 4.1 Remplacer le numéro de module provisoire `500100` par le numéro réservé par Dites Telecom et vérifier que le module s'active et garde ses réglages après la mise à jour depuis la 1.1.0
 - [ ] 4.2 Une fois le changement fusionné dans `main`, lancer le workflow avec une version invalide, puis depuis une autre branche, et vérifier que les deux échouent sans rien publier
 - [ ] 4.3 Publier la première version et vérifier le tag, le commit, les notes et les deux fichiers de la release, puis installer le ZIP téléchargé depuis GitHub
 - [ ] 4.4 Sur un Dolibarr de test, vérifier avec l'adresse réelle qu'une version installée plus ancienne est signalée et que la dernière ne l'est pas
