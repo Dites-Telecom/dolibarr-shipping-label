@@ -182,6 +182,19 @@ docker compose -f dev/docker-compose.yml down
 
 Le premier démarrage prend une à deux minutes. Les tests PHP activent et désactivent le module : ne les lancez pas pendant un essai à la main. `python dev/build_templates.py` régénère les deux modèles livrés.
 
+## Audit de sécurité
+
+Dans Claude Code, le skill `dolibarr-security-audit` vérifie que le module respecte les règles de sécurité de Dolibarr et de PHP :
+
+```text
+/dolibarr-security-audit
+/dolibarr-security-audit ajax/label.php
+```
+
+La première commande audite tout le module, la seconde un fichier ou un dossier. L'audit lit le code sans rien modifier ni lancer : il ne demande ni Docker ni Dolibarr. Le rapport s'affiche dans la conversation.
+
+Il ne remplace pas un test d'intrusion. Les constats « à confirmer » et la configuration du serveur se vérifient à la main. Les risques que vous acceptez se notent dans [risques-acceptes.md](.claude/skills/dolibarr-security-audit/references/risques-acceptes.md).
+
 ## Spécifications
 
 Le projet utilise [OpenSpec](https://github.com/Fission-AI/OpenSpec) :
