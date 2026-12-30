@@ -67,9 +67,9 @@ Il fournit `check <version>` et `build <version>`, sans dépendance. Le workflow
 
 ### 4. ZIP produit par `git archive`
 
-`git archive --format=zip --prefix=shippinglabel/ vX.Y.Z` ne prend que des fichiers versionnés et applique les `export-ignore` existants. `/.github` y est ajouté.
+`git archive --format=zip --prefix=shippinglabel/ HEAD`, sur le commit de version, ne prend que des fichiers versionnés et applique les `export-ignore` existants. `/.github` y est ajouté.
 
-Contrôle avant l'envoi : nom accepté par la règle de Dolibarr, dossier racine unique, descripteur présent avec la bonne version, et aucun élément à la racine du module hors d'une liste autorisée (`admin`, `ajax`, `class`, `core`, `img`, `js`, `langs`, `lib`, `public`, `templates`, `LICENSE`, `README.md`). Un nouveau dossier de développement oublié dans `.gitattributes` fait ainsi échouer la release au lieu d'être diffusé.
+Contrôle avant la création du tag : dossier racine unique, descripteur présent avec la bonne version, et aucun élément à la racine du module hors d'une liste autorisée (`admin`, `ajax`, `class`, `core`, `img`, `js`, `langs`, `lib`, `public`, `templates`, `LICENSE`, `README.md`). Le nom du fichier est comparé à la règle de Dolibarr par un test. Un nouveau dossier de développement oublié dans `.gitattributes` fait ainsi échouer la release au lieu d'être diffusé.
 
 ### 5. Dernière version lue dans un fichier de la release
 
@@ -96,7 +96,7 @@ La redirection de GitHub vers un fichier de release a été suivie avec succès 
 - [Le commit de version n'est pas testé lui-même] → il ne diffère du commit testé que par une ligne, contrôlée dans le ZIP.
 - [Renommer ou rendre privé le dépôt] → un renommage est redirigé par GitHub ; un dépôt privé rendrait la recherche muette.
 - [Serveur sans accès à Internet] → Dolibarr peut répondre qu'aucune mise à jour n'existe plutôt que signaler l'échec ; ce comportement vient de Dolibarr et est indiqué dans le README.
-- [`checkForUpdate()` ou les règles de nom changent dans Dolibarr] → un test PHP compare le résultat attendu avec le Dolibarr de test.
+- [`checkForUpdate()` change dans Dolibarr] → des tests PHP l'exécutent dans le Dolibarr de test. Comme il refuse les adresses locales, un faux proxy répond à la place d'Internet.
 - [Test complet possible seulement sur GitHub] → la logique est testée localement ; la première release sert de validation finale.
 
 ## Migration Plan

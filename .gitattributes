@@ -2,6 +2,7 @@
 /.agents export-ignore
 /.claude export-ignore
 /.gitattributes export-ignore
+/.github export-ignore
 /.gitignore export-ignore
 /composer.json export-ignore
 /composer.lock export-ignore
