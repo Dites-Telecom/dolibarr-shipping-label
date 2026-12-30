@@ -26,11 +26,11 @@ class modShippingLabel extends DolibarrModules
 		$this->description = 'ModuleShippingLabelDesc';
 		$this->editor_name = 'Dites Telecom';
 		$this->editor_url = '';
-		$this->version = '1.0.1';
+		$this->version = '1.1.0';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'dklabel.svg@shippinglabel';
 
-		$this->module_parts = array('hooks' => array('expeditioncard'));
+		$this->module_parts = array('hooks' => array('expeditioncard', 'thirdpartycard', 'contactcard', 'thirdpartycontact'));
 		$this->dirs = array('/shippinglabel/templates');
 		$this->config_page_url = array('setup.php@shippinglabel');
 		$this->depends = array('modExpedition');
@@ -50,7 +50,23 @@ class modShippingLabel extends DolibarrModules
 		$this->tabs = array();
 		$this->boxes = array();
 		$this->rights = array();
-		$this->menu = array();
+		$this->menu = array(
+			array(
+				'fk_menu' => 'fk_mainmenu=tools',
+				'type' => 'left',
+				'titre' => 'ShippingLabelPage',
+				'prefix' => img_picto('', 'printer', 'class="paddingright pictofixedwidth"'),
+				'mainmenu' => 'tools',
+				'leftmenu' => 'shippinglabel',
+				'url' => '/shippinglabel/labels.php?mainmenu=tools&leftmenu=shippinglabel',
+				'langs' => 'shippinglabel@shippinglabel',
+				'position' => 201,	// After the barcodes
+				'enabled' => 'isModEnabled("shippinglabel")',
+				'perms' => '1',
+				'target' => '',
+				'user' => 0,	// Internal users
+			),
+		);
 	}
 
 	/**
