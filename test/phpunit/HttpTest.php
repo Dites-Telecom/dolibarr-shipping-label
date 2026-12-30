@@ -533,7 +533,7 @@ final class HttpTest extends TestCase
 	public function testFilesThatAreNotPagesAnswerNothing(): void
 	{
 		$root = dirname(__DIR__, 2);
-		$files = array_merge(glob($root.'/class/*.php'), glob($root.'/lib/*.php'), glob($root.'/core/modules/*.php'));
+		$files = array_merge(glob($root.'/class/*.php'), glob($root.'/lib/*.php'), glob($root.'/core/modules/*.php'), glob($root.'/test/phpunit/{bootstrap,fake_proxy}.php', GLOB_BRACE));
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$reply = self::request('', self::MODULE.substr($file, strlen($root)));
