@@ -5,7 +5,7 @@
 - [x] 1.1 Lire le contrat du SDK Brother b-PAC et consigner dans `design.md` s'il autorise la redistribution de `bpac.js` dans un module public ; résultat : conditions incompatibles avec Apache 2.0, repli appliqué (décision 2)
 - [x] 1.2 Vérifier sur le poste de la QL-700, avec le serveur Dolibarr en HTTPS, que l'extension est détectée et qu'une étiquette sort ; résultat : vérifié directement avec le module 1.0.1, sans passer par la page de test temporaire
 - [x] 1.3 Servir le même modèle par un script PHP sans connexion dont l'adresse finit par `.lbx` et vérifier que b-PAC l'ouvre ; en cas d'échec, revoir la décision 6 de `design.md` avant de continuer
-- [ ] 1.4 Imprimer sur la QL-700 le DK-22205 en paysage de 100 × 62 mm produit par la tâche 3.8, avant toute mise en service ; vérifier le sens de lecture, la coupe à 100 mm, qu'une adresse de sept lignes tient, qu'une ligne de 38 majuscules reste sur une seule ligne avec des lettres d'au moins 2,5 mm, et que le support lu par `GetMediaName` figure dans la liste de la QL-700
+- [x] 1.4 Imprimer sur la QL-700 le DK-22205 en paysage de 100 × 62 mm produit par la tâche 3.8, avant toute mise en service ; vérifier le sens de lecture, la coupe à 100 mm, qu'une adresse de sept lignes tient, qu'une ligne de 38 majuscules reste sur une seule ligne avec des lettres d'au moins 2,5 mm, et que le support lu par `GetMediaName` figure dans la liste de la QL-700 ; résultat : conforme, imprimé sur une QL-720NW et non sur la QL-700, essai accepté ; lettres d'environ 3,1 mm sur l'image rendue par b-PAC ; le support du modèle figure dans la liste des deux étiqueteuses
 - [x] 1.5 S'assurer qu'aucune page de test ne reste sur le serveur ; résultat : sans objet, elle n'y a jamais été déposée
 
 ## 2. Socle du module
@@ -23,7 +23,7 @@
 - [x] 3.4 Développer la modification d'un modèle livré et le retour à l'original, et vérifier par des tests que la version modifiée est servie, qu'un fichier invalide ne la remplace pas et qu'une mise à jour du module la conserve
 - [x] 3.5 Vérifier par un test que les modèles d'étiquette n'apparaissent pas dans la liste des modèles de bordereau
 - [x] 3.6 Développer l'accès aux fichiers des modèles et vérifier par des tests qu'un nom inconnu, un chemin détourné ou une autre entité répond 404
-- [ ] 3.7 Documenter la création d'un modèle et la modification du modèle par défaut dans P-touch Editor, et vérifier les deux procédures sur une instance de test
+- [x] 3.7 Documenter la création d'un modèle et la modification du modèle par défaut dans P-touch Editor, et vérifier les deux procédures sur une instance de test ; résultat : les deux procédures suivies dans P-touch Editor 5.4 ; un premier modèle en « Taille libre » coupait les lignes longues, le README précise donc le réglage, et le modèle refait affiche en entier sept lignes, dont une de 38 caractères
 - [x] 3.8 Livrer DK-22205 en 100 × 62 mm avec des réglages contrôlés sur l'image rendue par b-PAC, adapter les tests qui attendent « 62 × 29 mm », et mettre à jour le README (format, modèle déjà modifié) ; vérifier que le panneau affiche « 100 × 62 mm »
 
 ## 4. Contenu de l'étiquette
@@ -54,7 +54,7 @@
 
 ## 7. Validation d'ensemble
 
-- [ ] 7.1 Sur le poste de la QL-700, imprimer trois expéditions réelles avec le modèle par défaut DK-22205 et vérifier adresse en majuscules, accents conservés dans les noms, coupe et absence de changement de statut
-- [ ] 7.2 Télécharger le modèle par défaut, le modifier dans P-touch Editor, le redéposer et vérifier que l'étiquette imprimée reflète la modification, puis rétablir l'original
-- [ ] 7.3 Activer DK-11208, changer le rouleau et choisir ce modèle dans la fenêtre d'impression, puis vérifier qu'une étiquette de 38 × 90 mm sort correctement
-- [ ] 7.4 Débrancher l'imprimante puis désactiver l'extension, et vérifier que chaque message d'échec est le bon
+- [x] 7.1 Sur le poste de la QL-700, imprimer trois expéditions réelles avec le modèle par défaut DK-22205 et vérifier adresse en majuscules, accents conservés dans les noms, coupe et absence de changement de statut ; résultat : conforme pour trois expéditions, imprimées sur une QL-720NW depuis ce poste, statuts inchangés
+- [x] 7.2 Télécharger le modèle par défaut, le modifier dans P-touch Editor, le redéposer et vérifier que l'étiquette imprimée reflète la modification, puis rétablir l'original ; résultat : conforme sur une QL-720NW, texte en gras imprimé, puis fichier servi identique à l'original
+- [x] 7.3 Activer DK-11208, changer le rouleau et choisir ce modèle dans la fenêtre d'impression, puis vérifier qu'une étiquette de 38 × 90 mm sort correctement ; résultat : conforme sur la QL-700 chargée en 38 × 90 mm, DK-22205 étant imprimé sur une QL-720NW
+- [x] 7.4 Débrancher l'imprimante puis désactiver l'extension, et vérifier que chaque message d'échec est le bon ; résultat : QL-700 débranchée, message « hors ligne », fenêtre conservée et aucun travail en file ; extension absente de Chrome, message « n'est pas détectée » dans le panneau
