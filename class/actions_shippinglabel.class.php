@@ -13,6 +13,12 @@ class ActionsShippinglabel extends CommonHookActions
 	/** @var DoliDB */
 	public $db;
 
+	/** @var array<string,bool> Records whose icon is shown. Static because Dolibarr creates one instance by context. */
+	private static $icons = array();
+
+	/** @var bool True once the dialog is printed */
+	private static $dialogDone = false;
+
 	/**
 	 * @param DoliDB $db Database handler
 	 */
@@ -44,57 +50,117 @@ class ActionsShippinglabel extends CommonHookActions
 		}
 
 		$langs->load('shippinglabel@shippinglabel');
-		print dolGetButtonAction('', $langs->trans('ShippingLabelPrint'), 'default', '#', 'shippinglabel-open');
-		print $this->getDialog($object);
+		$attributes = $this->getTrigger('id='.((int) $object->id), 'ShippingLabelConfirm', $object->ref);
+		print dolGetButtonAction('', $langs->trans('ShippingLabelPrint'), 'default', '#', 'shippinglabel-open', 1, array('attr' => $attributes));
+		print $this->getDialog('ShippingLabelPrint');
 		return 0;
 	}
 
 	/**
-	 * @param Expedition $shipment Shipment
-	 * @return string HTML of the dialog, laid out like Form::formconfirm()
+	 * Adds the print icon before the address of a third party or of a contact.
+	 *
+	 * @param array<string,mixed> $parameters  Hook parameters: "element" and "id" of the owner of the address
+	 * @param string              $address     Formatted address
+	 * @param string              $action      Current action
+	 * @param HookManager         $hookmanager Hook manager
+	 * @return int 0, to keep the standard address
 	 */
-	private function getDialog($shipment)
+	public function printAddress($parameters, &$address, &$action, $hookmanager)
+	{
+		global $langs, $user;
+
+		$this->resprints = '';
+		$elements = array('societe' => 'societe', 'thirdparty' => 'societe', 'contact' => 'contact');
+		$element = $elements[$parameters['element']] ?? '';
+		$key = $element.((int) $parameters['id']);
+		if (!$element || !$this->isAddressPage($parameters) || isset(self::$icons[$key])) {	// Called again for another language
+			return 0;
+		}
+		dol_include_once('/shippinglabel/lib/shippinglabel.lib.php');
+		require_once __DIR__.'/shippinglabelcontent.class.php';
+		$record = shippinglabel_fetch_record($this->db, $user, $element, (int) $parameters['id']);
+		if (!$record || !ShippingLabelContent::hasAddress($record)) {
+			return 0;
+		}
+
+		self::$icons[$key] = true;
+		$langs->load('shippinglabel@shippinglabel');
+		$name = $record instanceof Contact ? $record->getFullName($langs, 1) : $record->name;
+		$attributes = $this->getTrigger('element='.$element.'&id='.((int) $record->id), 'ShippingLabelConfirmAddress', $name);
+		$html = '<a href="#"';
+		foreach ($attributes as $attribute => $value) {
+			$html .= ' '.$attribute.'="'.htmlspecialchars($value, ENT_QUOTES).'"';
+		}
+		// Hidden on smartphones like the copy icon: b-PAC only exists on Windows.
+		$this->resprints = str_replace('class="', 'class="hideonsmartphone ', $html).'>'.img_picto($langs->trans('ShippingLabelPrintAddress'), 'printer').'</a> ';
+		return 0;
+	}
+
+	/**
+	 * Adds the dialog of the icons at the bottom of the page.
+	 *
+	 * @param array<string,mixed> $parameters  Hook parameters
+	 * @param ?CommonObject       $object      Unused
+	 * @param string              $action      Current action
+	 * @param HookManager         $hookmanager Hook manager
+	 * @return int 0
+	 */
+	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
 	{
 		global $langs;
 
-		require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
-		require_once __DIR__.'/shippinglabeltemplates.class.php';
-		dol_include_once('/shippinglabel/lib/shippinglabel.lib.php');
-
-		$manager = new ShippingLabelTemplates($this->db);
-		$names = $manager->getEnabledNames();
-		$urls = array();
-		foreach ($names as $name) {
-			$urls[$name] = shippinglabel_template_url($name);
+		if (self::$icons && !self::$dialogDone && $this->isAddressPage($parameters)) {
+			self::$dialogDone = true;
+			$langs->load('shippinglabel@shippinglabel');
+			print $this->getDialog('ShippingLabelPrintAddress');	// Dolibarr does not print the result of this hook
 		}
+		return 0;
+	}
 
-		$config = array(
-			'dataUrl' => dol_buildpath('/shippinglabel/ajax/label.php', 1).'?id='.((int) $shipment->id),
-			'templates' => (object) $urls,
-			'template' => $manager->getDefault(),
-			'printer' => getDolGlobalString('SHIPPINGLABEL_PRINTER'),
-			'copies' => min(10, max(1, getDolGlobalInt('SHIPPINGLABEL_COPIES', 1))),
-			'autoCut' => (bool) getDolGlobalInt('SHIPPINGLABEL_AUTOCUT'),
-			'messages' => shippinglabel_js_messages($langs),
+	/**
+	 * @param array<string,mixed> $parameters Hook parameters
+	 * @return bool True on the pages where addresses have an icon
+	 */
+	private function isAddressPage($parameters)
+	{
+		return (bool) array_intersect(array('thirdpartycard', 'contactcard', 'thirdpartycontact'), explode(':', $parameters['context']));
+	}
+
+	/**
+	 * @param string $query   Parameters of ajax/label.php
+	 * @param string $confirm Translation key of the question
+	 * @param string $name    Name inserted in the question by js/print_dialog.js, as text
+	 * @return array<string,string> Attributes of an element opening the dialog
+	 */
+	private function getTrigger($query, $confirm, $name)
+	{
+		global $langs;
+
+		return array(
+			'class' => 'shippinglabel-open',
+			'data-url' => dol_buildpath('/shippinglabel/ajax/label.php', 1).'?'.$query,
+			'data-confirm' => $langs->transnoentities($confirm, '{0}'),
+			'data-name' => $name,
 		);
+	}
 
-		$form = new Form($this->db);
-		$rows = array(
-			array('ShippingLabelPrinter', $form->selectarray('shippinglabel_printer', array(), '', 0, 0, 0, '', 0, 0, 0, '', 'minwidth300')),
-			array('ShippingLabelTemplate', $form->selectarray('shippinglabel_template', array_combine($names, $names), $manager->getDefault(), 0, 0, 0, '', 0, 0, 0, '', 'minwidth300')),
-		);
+	/**
+	 * @param string $title Translation key of the title
+	 * @return string HTML of the dialog, laid out like Form::formconfirm()
+	 */
+	private function getDialog($title)
+	{
+		global $langs;
 
-		$html = '<div id="shippinglabel-dialog" style="display: none" title="'.dol_escape_htmltag($langs->transnoentities('ShippingLabelPrint')).'"';
+		dol_include_once('/shippinglabel/lib/shippinglabel.lib.php');
+		$config = shippinglabel_print_config($this->db);
+		$html = '<div id="shippinglabel-dialog" style="display: none" title="'.dol_escape_htmltag($langs->transnoentities($title)).'"';
 		$html .= ' data-config="'.htmlspecialchars(json_encode($config), ENT_QUOTES).'">';
 		$html .= '<div class="confirmquestions"><div class="tagtable paddingtopbottomonly centpercent noborderspacing">';
-		foreach ($rows as $row) {
-			$html .= '<div class="tagtr"><div class="tagtd">'.$langs->trans($row[0]).'</div><div class="tagtd left">'.$row[1].'</div></div>';
-		}
-		$html .= '</div></div>';
-		$html .= '<div class="confirmmessage" style="padding-top: 15px">'.img_help(0, '').' ';
-		$html .= $langs->trans('ShippingLabelConfirm', dol_escape_htmltag($shipment->ref)).'</div>';
+		$html .= shippinglabel_print_rows($this->db, $config).'</div></div>';
+		$html .= '<div class="confirmmessage" style="padding-top: 15px">'.img_help(0, '').' <span id="shippinglabel-confirm"></span></div>';
 		$html .= '<div id="shippinglabel-message" role="status" aria-live="polite" style="margin-top: 10px"></div>';
 		$html .= '</div>';
-		return $html.shippinglabel_scripts(array('bpac_client.js', 'print_dialog.js'));
+		return $html.shippinglabel_scripts(array('bpac_client.js', 'print_form.js', 'print_dialog.js'));
 	}
 }

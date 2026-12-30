@@ -10,7 +10,7 @@ require_once DOL_DOCUMENT_ROOT.'/expedition/class/expedition.class.php';
 require_once __DIR__.'/lbxfile.class.php';
 
 /**
- * Builds the text printed on the label of a shipment.
+ * Builds the text printed on the label of a shipment, of a third party or of a contact.
  */
 class ShippingLabelContent
 {
@@ -63,22 +63,75 @@ class ShippingLabelContent
 			}
 		}
 
-		if (trim((string) $addressHolder->address) === '' && trim((string) $addressHolder->town) === '') {
+		if (!self::hasAddress($addressHolder)) {
 			throw new ShippingLabelException('ShippingLabelErrorAddress');
 		}
 
-		$parts = array(pdfBuildThirdpartyName($nameHolder, $langs));
+		$names = array(pdfBuildThirdpartyName($nameHolder, $langs));
 		if ($contact) {
-			$parts[] = $contact->getFullName($langs, 1);
+			$names[] = $contact->getFullName($langs, 1);
 		}
 		$country = $addressHolder->country_code ? $addressHolder->country_code : $company->country_code;
-		$parts[] = self::formatAddress($addressHolder, $country ? $country : $sender->country_code, $langs);
+
+		return array('destinataire' => self::compose($names, $addressHolder, $country, $sender, $langs), 'reference' => (string) $shipment->ref);
+	}
+
+	/**
+	 * Builds the fields of the label of a third party or of a contact, with its own address only.
+	 *
+	 * @param Societe|Contact $record Third party or contact
+	 * @param Societe         $sender Company set up in Dolibarr
+	 * @param Translate       $langs  Translations
+	 * @return array{destinataire:string,reference:string} Fields of the label
+	 * @throws ShippingLabelException If the address is incomplete
+	 */
+	public static function buildForRecord($record, $sender, $langs)
+	{
+		if (!self::hasAddress($record)) {
+			throw new ShippingLabelException('ShippingLabelErrorRecordAddress');
+		}
+
+		$names = array(pdfBuildThirdpartyName($record, $langs));	// Reads the third party of a contact
+		$country = $record->country_code;
+		if ($record instanceof Contact) {
+			$names[] = $record->getFullName($langs, 1);
+			if (!$country && is_object($record->thirdparty)) {
+				$country = $record->thirdparty->country_code;
+			}
+		}
+
+		return array('destinataire' => self::compose($names, $record, $country, $sender, $langs), 'reference' => '');
+	}
+
+	/**
+	 * @param Societe|Contact $holder Owner of an address
+	 * @return bool True if it has a street or a town
+	 */
+	public static function hasAddress($holder)
+	{
+		return trim((string) $holder->address) !== '' || trim((string) $holder->town) !== '';
+	}
+
+	/**
+	 * Writes the recipient: names as they are, then address and country the way La Poste asks for.
+	 *
+	 * @param string[]        $names   Lines of the name
+	 * @param Societe|Contact $holder  Owner of the address, left unchanged
+	 * @param ?string         $country Country code of the destination, the one of the sender if empty
+	 * @param Societe         $sender  Company set up in Dolibarr
+	 * @param Translate       $langs   Translations
+	 * @return string Lines of the recipient
+	 */
+	public static function compose($names, $holder, $country, $sender, $langs)
+	{
+		$parts = $names;
+		$parts[] = self::formatAddress($holder, $country ? $country : $sender->country_code, $langs);
 		if ($country && $country !== $sender->country_code) {
 			$langs->load('dict');
 			$parts[] = mb_strtoupper($langs->transnoentitiesnoconv('Country'.$country), 'UTF-8');
 		}
 
-		return array('destinataire' => self::clean(implode("\n", $parts)), 'reference' => (string) $shipment->ref);
+		return self::clean(implode("\n", $parts));
 	}
 
 	/**
@@ -96,6 +149,7 @@ class ShippingLabelContent
 			return self::toPostalCapitals(dol_format_address($holder, 0, "\n", $langs));
 		}
 		$copy = clone $holder;
+		$copy->country_code = $country;	// Dolibarr chooses the layout from it
 		$copy->town = mb_strtoupper((string) $holder->town, 'UTF-8');
 		return dol_format_address($copy, 0, "\n", $langs);
 	}

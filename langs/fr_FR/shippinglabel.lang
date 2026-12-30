@@ -1,6 +1,6 @@
 # ShippingLabel - fr_FR
 ModuleShippingLabelName = Étiquettes d'expédition
-ModuleShippingLabelDesc = Imprime l'étiquette d'une expédition sur une étiqueteuse Brother QL branchée au poste
+ModuleShippingLabelDesc = Imprime des étiquettes d'expédition et d'adresse sur une étiqueteuse Brother QL branchée au poste
 ShippingLabelSetup = Configuration du module Étiquettes d'expédition
 
 # Print dialog
@@ -8,6 +8,20 @@ ShippingLabelPrint = Imprimer l'étiquette
 ShippingLabelPrinter = Étiqueteuse
 ShippingLabelTemplate = Modèle d'étiquette
 ShippingLabelConfirm = Imprimer l'étiquette de l'expédition <b>%s</b> ?
+ShippingLabelPrintAddress = Imprimer l'étiquette d'adresse
+ShippingLabelConfirmAddress = Imprimer l'étiquette d'adresse de <b>%s</b> ?
+
+# Page of the Tools menu
+ShippingLabelPage = Imprimer des étiquettes
+ShippingLabelPageHelp = Avec cet outil, vous pouvez imprimer une étiquette avec une adresse libre. Remplissez l'adresse, choisissez l'étiqueteuse et le modèle, puis cliquez sur le bouton <b>%s</b>. L'adresse n'est pas enregistrée.
+ShippingLabelFromThirdparty = Partir d'un tiers (facultatif)
+ShippingLabelPerson = Particulier
+ShippingLabelCompany = Professionnel
+ShippingLabelRecipient = Destinataire ou service
+ShippingLabelApartment = Appartement, étage
+ShippingLabelBuilding = Bâtiment, résidence
+ShippingLabelStreet = Numéro et voie
+ShippingLabelPlace = Lieu-dit, boîte postale
 
 # Setup page
 ShippingLabelDefaultPrinter = Étiqueteuse par défaut
@@ -57,6 +71,10 @@ ShippingLabelErrorDenied = Vous n'avez pas accès à cette expédition.
 ShippingLabelErrorStatus = L'étiquette ne peut être imprimée que pour une expédition validée, en cours ou clôturée. Rechargez la page.
 ShippingLabelErrorDisabledTemplate = Ce modèle d'étiquette n'est plus actif. Rechargez la page pour en choisir un autre.
 ShippingLabelErrorAddress = L'adresse de livraison n'a ni rue ni ville. Complétez-la avant d'imprimer.
+ShippingLabelErrorRecordDenied = Vous n'avez pas accès à cette fiche.
+ShippingLabelErrorRecordAddress = L'adresse de cette fiche n'a ni rue ni ville. Complétez-la avant d'imprimer.
+ShippingLabelErrorRequest = La demande n'est pas valide. Rechargez la page et recommencez.
+ShippingLabelErrorRequired = Complétez le champ « %s ».
 ShippingLabelErrorPhpExtensions = Le module nécessite les extensions PHP zip et dom.
 ShippingLabelErrorSave = L'enregistrement a échoué. Consultez les journaux de Dolibarr.
 ShippingLabelErrorPrinterEmpty = Indiquez le nom de l'étiqueteuse.
@@ -87,6 +105,8 @@ ShippingLabelJsPrintFailed = L'étiqueteuse a refusé l'impression. Vérifiez le
 ShippingLabelJsPreviewFailed = L'aperçu du modèle « %s » a échoué.
 ShippingLabelJsUnknown = Une erreur inattendue est survenue. Rechargez la page et recommencez.
 ShippingLabelJsServer = Dolibarr n'a pas renvoyé l'adresse. Rechargez la page et recommencez.
+ShippingLabelJsLineTooLong = La ligne « %s » dépasse les 38 caractères admis par La Poste.
+ShippingLabelJsPrefill = Dolibarr n'a pas renvoyé les données de cette fiche. Recommencez ou saisissez l'adresse.
 ShippingLabelJsSearching = Recherche des étiqueteuses…
 ShippingLabelJsNoPrinter = Aucune étiqueteuse Brother compatible n'est installée sur ce poste.
 ShippingLabelJsDefaultPrinterMissing = L'étiqueteuse attendue, « %s », n'est pas installée sur ce poste. Choisissez-en une.
