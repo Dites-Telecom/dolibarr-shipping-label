@@ -51,12 +51,22 @@ Une icône d'imprimante précède l'adresse, sur ordinateur, à trois endroits :
 
 ## Installation
 
-1. Téléchargez l'archive ZIP du dépôt et décompressez-la.
-2. Renommez le dossier obtenu en `shippinglabel` et placez-le dans `htdocs/custom` sur le serveur. Le fichier `htdocs/custom/shippinglabel/core/modules/modShippingLabel.class.php` doit exister.
-3. Dans Dolibarr, ouvrez **Configuration > Modules/Applications**, cherchez « Étiquettes d'expédition » et activez le module. Il active aussi le module Expéditions si besoin.
+1. Téléchargez `module_shippinglabel-X.Y.Z.zip` depuis la [dernière release](https://github.com/Dites-Telecom/dolibarr-shipping-label/releases/latest). Ne le renommez pas : Dolibarr contrôle son nom.
+2. Dans Dolibarr, ouvrez **Configuration > Modules/Applications**, puis l'onglet « Déployer/Installer un module externe », et déposez-y le ZIP.
+3. Dans la liste des modules, cherchez « Étiquettes d'expédition » et activez le module. Il active aussi le module Expéditions si besoin.
 4. Cliquez sur l'icône de réglage du module pour ouvrir son panneau d'administration.
 
-Pour mettre à jour le module, remplacez le dossier, puis désactivez et réactivez le module. Les réglages et les modèles déposés ou modifiés sont conservés. Sans cette réactivation, l'icône des adresses et l'entrée du menu Outils n'apparaissent pas après le passage à la version 1.1.
+Si l'onglet indique que l'installation est impossible, il en donne la raison : dossier `htdocs/custom` non accessible en écriture, ou fichier `installmodules.lock` présent dans le répertoire de documents de Dolibarr. Vous pouvez aussi décompresser le ZIP dans `htdocs/custom` sur le serveur. Le fichier `htdocs/custom/shippinglabel/core/modules/modShippingLabel.class.php` doit alors exister.
+
+### Mise à jour
+
+Déposez le ZIP de la nouvelle version au même endroit, puis désactivez et réactivez le module. Les réglages et les modèles déposés ou modifiés sont conservés. Sans cette réactivation, l'icône des adresses et l'entrée du menu Outils n'apparaissent pas après le passage à la version 1.1.
+
+Pour savoir si une nouvelle version existe, cliquez sur l'icône « Vérifier les mises à jour des modules externes » dans la liste des modules. Dolibarr ne le fait pas de lui-même, et ne contrôle que les modules actifs. Son serveur lit alors le numéro de la dernière version sur GitHub, qui voit son adresse IP ; aucune autre donnée n'est transmise. Sans accès à Internet, Dolibarr peut répondre qu'aucune mise à jour n'a été trouvée.
+
+Les versions 1.1.0 et antérieures ne signalent pas les mises à jour : installez une première fois la nouvelle version à la main.
+
+### Accès aux modèles
 
 b-PAC télécharge les modèles à une adresse comme `…/custom/shippinglabel/public/template.php/1/DK-22205.lbx`, sans connexion à Dolibarr. Ces fichiers ne contiennent aucune donnée de client. Apache accepte cette forme d'adresse par défaut. Avec nginx, le bloc PHP doit gérer `PATH_INFO`, avec `fastcgi_split_path_info`. Pour le vérifier, ouvrez cette adresse dans un navigateur : le fichier doit se télécharger.
 
@@ -181,6 +191,24 @@ docker compose -f dev/docker-compose.yml down
 ```
 
 Le premier démarrage prend une à deux minutes. Les tests PHP activent et désactivent le module : ne les lancez pas pendant un essai à la main. `python dev/build_templates.py` régénère les deux modèles livrés.
+
+### Publier une version
+
+Seul le workflow GitHub « Release » modifie la version du module : ne la changez pas à la main.
+
+1. Sur GitHub, ouvrez **Actions > Release > Run workflow**.
+2. Gardez la branche `main` et saisissez la version, au format `X.Y.Z` de [SemVer](https://semver.org/lang/fr/), par exemple `1.2.0`. Elle doit être supérieure à la précédente. Les préversions comme `1.2.0-rc.1` ne sont pas acceptées, car Dolibarr refuse leur ZIP.
+
+| Étape | En cas d'échec |
+|---|---|
+| Check the version | Rien n'est publié. Corrigez la version ou la branche, puis relancez le workflow. |
+| Run the tests | Rien n'est publié. Corrigez `main`, puis relancez le workflow. |
+| Build the ZIP and push the tag | Rien n'est publié. Si `main` a changé entre-temps, relancez le workflow. |
+| Publish the release | Le tag est déjà publié. Ouvrez l'exécution et cliquez sur **Re-run failed jobs**, sans relancer tout le workflow. |
+
+Une version publiée ne se modifie pas : pour corriger une erreur, publiez une version supérieure.
+
+Pour essayer la fabrication du ZIP sans rien publier, lancez `node dev/release.js build 1.2.0 dist` dans une copie du dépôt : la commande y crée un commit et un tag.
 
 ## Spécifications
 
