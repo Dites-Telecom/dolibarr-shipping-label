@@ -17,8 +17,9 @@ class modShippingLabel extends DolibarrModules
 	{
 		$this->db = $db;
 
-		// Development range. A definitive number must be reserved before any public release.
-		$this->numero = 500100;
+		// Picked at random above 500000, the range that Dolibarr leaves free. Do not change it: it identifies the module.
+		// https://wiki.dolibarr.org/index.php/List_of_modules_id
+		$this->numero = 892299;
 		$this->rights_class = 'shippinglabel';
 		$this->family = 'products';
 		$this->module_position = '90';
