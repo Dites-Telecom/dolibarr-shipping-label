@@ -2,7 +2,7 @@
 
 Module Dolibarr édité par **Dites Telecom**. Il imprime des étiquettes d'expédition et d'adresse sur une imprimante Brother QL-700 branchée en USB au poste de l'utilisateur : depuis une expédition, un tiers, un contact, ou avec une adresse libre.
 
-> **État : en cours de validation.** Le module est développé et testé sur un Dolibarr 24.0.3 avec une extension b-PAC simulée. Une première étiquette a été imprimée avec succès sur une QL-700 réelle. D'autres essais restent à faire, voir les [tâches de l'étiquette d'expédition](openspec/changes/add-shipping-label-printing/tasks.md) et [celles des étiquettes d'adresse](openspec/changes/add-address-label-printing/tasks.md).
+> **État : en cours de validation.** Le module est développé et testé sur un Dolibarr 24.0.4 avec une extension b-PAC simulée. Une première étiquette a été imprimée avec succès sur une QL-700 réelle. D'autres essais restent à faire, voir les [tâches de l'étiquette d'expédition](openspec/changes/add-shipping-label-printing/tasks.md) et [celles des étiquettes d'adresse](openspec/changes/add-address-label-printing/tasks.md).
 
 ## Fonctionnement
 
@@ -23,7 +23,7 @@ Une icône d'imprimante précède l'adresse, sur ordinateur, à trois endroits :
 
 ### Imprimer une adresse libre
 
-**Outils > Imprimer des étiquettes** ouvre un formulaire, accessible à tous les utilisateurs internes. L'adresse saisie n'est ni enregistrée ni journalisée.
+**Outils > Imprimer des étiquettes** ouvre un formulaire, accessible à tous les utilisateurs internes. Le module n'enregistre pas l'adresse saisie et ne l'écrit dans aucun journal. En revanche, les suggestions de Dolibarr envoient le code postal ou la ville dans une URL pendant la saisie : le serveur web peut en garder la trace dans son journal d'accès.
 
 | Particulier | Professionnel |
 |---|---|
@@ -68,7 +68,7 @@ Les versions 1.1.0 et antérieures ne signalent pas les mises à jour : installe
 
 ### Accès aux modèles
 
-b-PAC télécharge les modèles à une adresse comme `…/custom/shippinglabel/public/template.php/1/DK-22205.lbx`, sans connexion à Dolibarr. Ces fichiers ne contiennent aucune donnée de client. Apache accepte cette forme d'adresse par défaut. Avec nginx, le bloc PHP doit gérer `PATH_INFO`, avec `fastcgi_split_path_info`. Pour le vérifier, ouvrez cette adresse dans un navigateur : le fichier doit se télécharger.
+b-PAC télécharge les modèles à une adresse comme `…/custom/shippinglabel/public/template.php/1/DK-22205.lbx`, sans connexion à Dolibarr. Toute personne qui connaît ou devine cette adresse peut donc lire un modèle, même inactif. Les modèles livrés ne contiennent aucune donnée de client. Dans les vôtres, ne laissez ni vraie adresse ni information confidentielle, y compris dans les textes d'exemple. Apache accepte cette forme d'adresse par défaut. Avec nginx, le bloc PHP doit gérer `PATH_INFO`, avec `fastcgi_split_path_info`. Pour le vérifier, ouvrez cette adresse dans un navigateur : le fichier doit se télécharger.
 
 ## Préparer un poste d'impression
 
@@ -167,6 +167,7 @@ Dans Dolibarr :
 | Indiquez le nom de l'étiqueteuse. | Saisissez un nom. |
 | Le nombre d'exemplaires doit être compris entre 1 et 10. | Corrigez la valeur. |
 | Aucun fichier reçu, ou fichier trop volumineux pour le serveur. | Choisissez un fichier, ou augmentez la limite d'envoi de PHP. |
+| L'antivirus de Dolibarr a refusé ce fichier, ou n'a pas pu l'analyser. Consultez les journaux de Dolibarr. | Vérifiez le fichier, puis la configuration de l'antivirus dans les réglages de sécurité de Dolibarr. |
 | Le modèle est trop volumineux (%s Mo au maximum). | Allégez les images du modèle. |
 | Ce fichier n'est pas un modèle P-touch (.lbx) lisible. | Enregistrez-le au format `.lbx` dans P-touch Editor. |
 | Le champ « %s » manque dans le modèle. | Nommez l'objet texte dans P-touch Editor. |
@@ -190,7 +191,7 @@ node --test test/js/*.test.js
 docker compose -f dev/docker-compose.yml down
 ```
 
-Le premier démarrage prend une à deux minutes. Les tests PHP activent et désactivent le module : ne les lancez pas pendant un essai à la main. `python dev/build_templates.py` régénère les deux modèles livrés.
+Le premier démarrage prend une à deux minutes. Les tests PHP activent et désactivent le module : ne les lancez pas pendant un essai à la main. La variable `DOLIBARR_VERSION` choisit une autre version de Dolibarr, si son image contient PHP 8.3 ou supérieur. `python dev/build_templates.py` régénère les deux modèles livrés.
 
 ### Publier une version
 

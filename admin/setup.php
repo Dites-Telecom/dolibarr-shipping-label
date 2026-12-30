@@ -93,6 +93,11 @@ try {
 		if (!$file || !is_string($file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
 			throw new ShippingLabelException('ShippingLabelErrorUpload');
 		}
+		$refusal = dolCheckVirus($file['tmp_name'], $file['name']);
+		if ($refusal) {
+			dol_syslog('shippinglabel: template refused by the antivirus: '.json_encode($refusal), LOG_WARNING);
+			throw new ShippingLabelException('ShippingLabelErrorAntivirus');
+		}
 		$templates->store($file['tmp_name'], $file['name'], GETPOSTINT('replace') === 1);
 		$done = 'ShippingLabelUploaded';
 	} elseif ($action === 'confirm_restore' && GETPOST('confirm', 'alpha') === 'yes') {
@@ -230,7 +235,8 @@ foreach ($list as $template) {
 	$info = $langs->trans('Name').': '.dol_escape_htmltag($name).'<br>'.$langs->trans('Width').'/'.$langs->trans('Height').': '.$size;
 	$info .= '<br>'.$langs->trans('ShippingLabelOrigin').': '.$origin;
 	if ($template['file']) {
-		$info .= '<br>'.$langs->trans('ShippingLabelFields').': '.dol_escape_htmltag(implode(', ', $template['file']->fields));
+		// Escaped twice: the names come from the uploaded file, and the browser reads the decoded tooltip as HTML.
+		$info .= '<br>'.$langs->trans('ShippingLabelFields').': '.dol_escape_htmltag(dol_escape_htmltag(implode(', ', $template['file']->fields)));
 	}
 	print '<td class="center">'.$form->textwithpicto('', $info, 1, 'info').'</td>';
 

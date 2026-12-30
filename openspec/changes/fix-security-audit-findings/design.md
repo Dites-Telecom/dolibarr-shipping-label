@@ -46,7 +46,7 @@ b-PAC lit les modèles sans session, et l'aperçu comme le test portent aussi su
 
 ### 5. Arrêt des fichiers appelés directement
 
-Ajouter `if (!defined('DOL_DOCUMENT_ROOT')) { exit; }` avant le premier `require_once` des cinq fichiers qui utilisent cette constante. Les autres fichiers ne font que déclarer du code.
+Ajouter `if (!defined('DOL_DOCUMENT_ROOT')) { exit; }` avant le premier chargement des quatre fichiers qui utilisent cette constante. `class/shippinglabeladdress.class.php` charge l'un d'eux en premier et s'arrête donc aussi. Les autres fichiers ne font que déclarer du code.
 
 ### 6. README plutôt que suppression des suggestions
 

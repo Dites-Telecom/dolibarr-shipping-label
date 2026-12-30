@@ -31,6 +31,6 @@ Ces capacités sont encore décrites par `add-shipping-label-printing` et `add-a
 
 ## Impact
 
-- Code : `lib/shippinglabel.lib.php`, `admin/setup.php`, quatre fichiers de `class/`, `core/modules/modShippingLabel.class.php`, `langs/` et `README.md`.
+- Code : `lib/shippinglabel.lib.php`, `admin/setup.php`, trois fichiers de `class/`, `core/modules/modShippingLabel.class.php`, `langs/`, `README.md` et version de Dolibarr dans `dev/docker-compose.yml`.
 - Aucun changement de base de données, de réglage ou de version minimale de Dolibarr.
 - Un antivirus activé mais mal configuré bloquera le dépôt des modèles, comme les autres dépôts de Dolibarr.
