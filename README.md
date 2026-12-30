@@ -60,10 +60,10 @@ La détection, l'aperçu, le test et la vérification demandent b-PAC sur le pos
 
 | Modèle livré | Étiquette | État initial |
 |---|---|---|
-| `DK-22205` | Rouleau continu de 62 mm, étiquette de 29 mm | Actif, par défaut |
+| `DK-22205` | Rouleau continu de 62 mm, étiquette de 100 × 62 mm en paysage | Actif, par défaut |
 | `DK-11208` | Étiquettes prédécoupées de 38 × 90 mm | Inactif |
 
-**Modifier un modèle livré :** téléchargez-le depuis le panneau, modifiez-le dans P-touch Editor, enregistrez-le au format `.lbx` sous le même nom, puis redéposez-le et confirmez le remplacement. « Rétablir le modèle d'origine » annule vos modifications.
+**Modifier un modèle livré :** téléchargez-le depuis le panneau, modifiez-le dans P-touch Editor, enregistrez-le au format `.lbx` sous le même nom, puis redéposez-le et confirmez le remplacement. « Rétablir le modèle d'origine » annule vos modifications. Un modèle livré que vous avez modifié garde son format lors d'une mise à jour du module : rétablissez l'original pour obtenir le nouveau, par exemple `DK-22205` passé de 62 × 29 mm à 100 × 62 mm.
 
 **Créer un modèle :**
 
@@ -72,6 +72,19 @@ La détection, l'aperçu, le test et la vérification demandent b-PAC sur le pos
 3. Donnez à `destinataire` un cadre assez grand pour sept lignes, avec réduction automatique du texte.
 4. Enregistrez au format `.lbx`. Le nom du fichier, de 50 caractères au plus et sans accent, devient celui du modèle.
 5. Déposez le fichier dans le panneau, contrôlez l'aperçu, puis activez le modèle.
+
+## Écriture de l'adresse
+
+L'adresse est imprimée selon les [règles de La Poste](https://aide.laposte.fr/kb/guide/fr/comment-saisir-correctement-une-destination-CqmMXgvqbs). Les fiches de Dolibarr ne sont pas modifiées.
+
+| Élément | France et outre-mer | Autres pays |
+|---|---|---|
+| Société et contact | Inchangés | Inchangés |
+| Adresse | Majuscules, sans accents ni ponctuation | Inchangée |
+| Ville | Majuscules, sans accents ni ponctuation | Majuscules |
+| Pays, s'il diffère de celui de votre société | Majuscules | Majuscules |
+
+Les apostrophes, les tirets, les barres obliques et le signe « & » sont conservés. La Poste admet 6 lignes en France, 7 à l'étranger, et 38 caractères par ligne : au-delà, l'adresse est imprimée en entier, sans avertissement.
 
 ## Messages d'erreur
 

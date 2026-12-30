@@ -50,7 +50,7 @@ ShippingLabelDeleted = Template deleted
 ShippingLabelOptions = Print options
 ShippingLabelCopies = Number of copies (1 to 10)
 ShippingLabelAutoCut = Automatic cut
-ShippingLabelSampleAddress = Sample Company|Attn: Mrs Hélène Durand|12 rue de l'Église|59000 LILLE
+ShippingLabelSampleAddress = Sample Company|Attn: Mrs Hélène Durand|12 RUE DE L'EGLISE|59000 LILLE
 
 # Server errors
 ShippingLabelErrorDenied = You do not have access to this shipment.

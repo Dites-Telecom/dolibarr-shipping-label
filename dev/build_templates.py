@@ -15,17 +15,22 @@ OUT = Path(__file__).resolve().parent.parent / "templates"
 # Sizes in points. "paper" is the media id used by the QL driver. For landscape labels, width and
 # height describe the roll and object positions use the rotated page.
 TEMPLATES = {
-    "DK-22205": dict(  # 62 mm continuous roll, cut at 29 mm
-        paper=259, width=175.7, height=82.2, margins=(4.3, 8.4, 4.4, 8.4), orientation="portrait",
-        address=(4.3, 8.4, 167, 52.4, 10), reference=(4.3, 61.8, 167, 12, 8)),
+    # 62 mm continuous roll, cut at 100 mm. Text is reduced until its longest line fits, never wrapped:
+    # with 38 capitals, La Poste's limit, letters stay higher than the 2.5 mm it asks for.
+    "DK-22205": dict(
+        wrap=False,
+        paper=259, width=175.7, height=283.5, margins=(4.3, 8.4, 4.4, 8.4), orientation="landscape",
+        address=(8.4, 4.3, 266.7, 145, 14), reference=(8.4, 154.3, 266.7, 17, 11)),
     "DK-11208": dict(  # 38 x 90 mm die-cut labels
+        wrap=True,
         paper=272, width=107.7, height=255.1, margins=(4.3, 8.4, 4.4, 8.4), orientation="landscape",
         address=(8.4, 4.3, 238.3, 80, 14), reference=(8.4, 86.3, 238.3, 17, 11)),
 }
 
 
-def text(name, index, box, bold, align, sample):
+def text(name, index, box, bold, align, sample, wrap=True):
     x, y, width, height, size = box
+    control, line_feed = ("LONGTEXTFIXED", "true") if wrap else ("FIXEDFRAME", "false")
     font = (f'<text:ptFontInfo><text:logFont name="Arial" width="0" italic="false" weight="{700 if bold else 400}" '
             f'charSet="0" pitchAndFamily="34"/><text:fontExt effect="NOEFFECT" underline="0" strikeout="0" '
             f'size="{size}pt" orgSize="28.8pt" textColor="#000000"/></text:ptFontInfo>')
@@ -35,8 +40,8 @@ def text(name, index, box, bold, align, sample):
             f'<pt:brush style="NULL" color="#000000" id="0"/>'
             f'<pt:expanded objectName="{name}" ID="{index}" lock="0" templateMergeTarget="LABELLIST" '
             f'templateMergeType="NONE" templateMergeID="0" linkStatus="NONE" linkID="0"/></pt:objectStyle>{font}'
-            f'<text:textControl control="LONGTEXTFIXED" clipFrame="false" aspectNormal="true" shrink="true" '
-            f'autoLF="true" avoidImage="false"/>'
+            f'<text:textControl control="{control}" clipFrame="false" aspectNormal="true" shrink="true" '
+            f'autoLF="{line_feed}" avoidImage="false"/>'
             f'<text:textAlign horizontalAlignment="{align}" verticalAlignment="TOP" inLineAlignment="BASELINE"/>'
             f'<text:textStyle vertical="false" nullBlock="false" charSpace="0" lineSpace="0" orgPoint="{size}pt" '
             f'combinedChars="false"/><pt:data>{sample}</pt:data>'
@@ -58,7 +63,7 @@ def label(t):
             f'<style:backGround x="{area[0]}pt" y="{area[1]}pt" width="{area[2]:.1f}pt" '
             f'height="{area[3]:.1f}pt" brushStyle="NULL" brushId="0" color="#000000" '
             f'backColor="#FFFFFF"/><pt:objects>'
-            f'{text("destinataire", 0, t["address"], False, "LEFT", "Destinataire")}'
+            f'{text("destinataire", 0, t["address"], False, "LEFT", "Destinataire", t["wrap"])}'
             f'{text("reference", 1, t["reference"], True, "RIGHT", "Reference")}'
             f'</pt:objects></style:sheet></pt:body></pt:document>')
 

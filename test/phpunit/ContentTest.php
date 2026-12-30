@@ -21,7 +21,7 @@ final class ContentTest extends TestCase
 		$shipment = Fixtures::shipment($company);
 		$this->assertSame(
 			// No phone, email, VAT number, sender nor country
-			array('destinataire' => "Société Générale d'Équipement\n12 rue de l'Église\n59000 LILLE", 'reference' => $shipment->ref),
+			array('destinataire' => "Société Générale d'Équipement\n12 RUE DE L'EGLISE\n59000 LILLE", 'reference' => $shipment->ref),
 			ShippingLabelContent::build($shipment, $mysoc, $langs)
 		);
 	}
@@ -31,7 +31,7 @@ final class ContentTest extends TestCase
 		$company = Fixtures::company();
 		$contact = Fixtures::contact($company);
 		$this->assertSame(
-			array($company->name, 'Hélène '.$contact->lastname, 'Quai nord', '59650 VILLENEUVE-D\'ASCQ'),
+			array($company->name, 'Hélène '.$contact->lastname, 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ'),
 			$this->lines(Fixtures::shipment($company, $contact))
 		);
 	}
@@ -41,7 +41,7 @@ final class ContentTest extends TestCase
 		$company = Fixtures::company();
 		$contact = Fixtures::contact($company, array('address' => '', 'zip' => '', 'town' => ''));
 		$this->assertSame(
-			array($company->name, 'Hélène '.$contact->lastname, '12 rue de l\'Église', '59000 LILLE'),
+			array($company->name, 'Hélène '.$contact->lastname, '12 RUE DE L\'EGLISE', '59000 LILLE'),
 			$this->lines(Fixtures::shipment($company, $contact))
 		);
 	}
@@ -51,11 +51,11 @@ final class ContentTest extends TestCase
 		$other = Fixtures::company(array('address' => '1 quai Sud', 'zip' => '13000', 'town' => 'MARSEILLE'));
 		$contact = Fixtures::contact($other);
 		$shipment = Fixtures::shipment(Fixtures::company(), $contact);
-		$this->assertSame(array($other->name, 'Hélène '.$contact->lastname, 'Quai nord'), array_slice($this->lines($shipment), 0, 3));
+		$this->assertSame(array($other->name, 'Hélène '.$contact->lastname, 'QUAI NORD'), array_slice($this->lines($shipment), 0, 3));
 
 		$empty = Fixtures::contact($other, array('address' => '', 'zip' => '', 'town' => ''));
 		$shipment = Fixtures::shipment(Fixtures::company(), $empty);
-		$this->assertSame(array($other->name, 'Hélène '.$empty->lastname, '1 quai Sud', '13000 MARSEILLE'), $this->lines($shipment));
+		$this->assertSame(array($other->name, 'Hélène '.$empty->lastname, '1 QUAI SUD', '13000 MARSEILLE'), $this->lines($shipment));
 	}
 
 	public function testCompanyNameOptionOfTheShippingNote(): void
@@ -72,15 +72,74 @@ final class ContentTest extends TestCase
 	public function testForeignCountryIsTheLastLine(): void
 	{
 		$company = Fixtures::company(array('country_id' => 2, 'country_code' => 'BE', 'zip' => '1000', 'town' => 'BRUXELLES'));
-		$this->assertSame('Belgique', array_slice($this->lines(Fixtures::shipment($company)), -1)[0]);
+		$this->assertSame('BELGIQUE', array_slice($this->lines(Fixtures::shipment($company)), -1)[0]);
 		$local = Fixtures::contact($company);
-		$this->assertNotContains('Belgique', $this->lines(Fixtures::shipment($company, $local)));
+		$this->assertNotContains('BELGIQUE', $this->lines(Fixtures::shipment($company, $local)));
 	}
 
 	public function testMultilineAddress(): void
 	{
 		$company = Fixtures::company(array('address' => "Bâtiment C\r\n\r\n Quai 4 \r\n12 rue Haute"));
-		$this->assertSame(array($company->name, 'Bâtiment C', 'Quai 4', '12 rue Haute', '59000 LILLE'), $this->lines(Fixtures::shipment($company)));
+		$this->assertSame(array($company->name, 'BATIMENT C', 'QUAI 4', '12 RUE HAUTE', '59000 LILLE'), $this->lines(Fixtures::shipment($company)));
+	}
+
+	/** @return array<string,array{string,string,string,string}> Address, town, expected address and expected town */
+	public static function frenchAddresses(): array
+	{
+		return array(
+			'accents and comma' => array('12, rue de l\'Église', 'Villeneuve-d\'Ascq', '12 RUE DE L\'EGLISE', 'VILLENEUVE-D\'ASCQ'),
+			'abbreviation' => array('B.P. 18', 'St.Martin', 'BP 18', 'ST MARTIN'),
+			'abbreviation without space' => array('Z.I.Ouest', 'Lille', 'ZI OUEST', 'LILLE'),
+			'initial' => array('3 rue J.Moulin', 'Lille', '3 RUE J MOULIN', 'LILLE'),
+			'ligature' => array('Sacré-Cœur', 'Lille', 'SACRE-COEUR', 'LILLE'),
+			'typographic apostrophe' => array('5 rue de l’Haÿ', 'Lille', '5 RUE DE L\'HAY', 'LILLE'),
+			'slash and brackets' => array('12/14 rue Haute (cour)', 'Lille Cedex', '12/14 RUE HAUTE COUR', 'LILLE CEDEX'),
+			'more than 38 characters' => array('112 bis boulevard du Maréchal de Lattre de Tassigny', 'Lille', '112 BIS BOULEVARD DU MARECHAL DE LATTRE DE TASSIGNY', 'LILLE'),
+		);
+	}
+
+	#[PHPUnit\Framework\Attributes\DataProvider('frenchAddresses')]
+	public function testFrenchAddress(string $address, string $town, string $expectedAddress, string $expectedTown): void
+	{
+		$company = Fixtures::company(array('address' => $address, 'zip' => '59650', 'town' => $town));
+		$shipment = Fixtures::shipment($company);
+		$this->assertSame(array($company->name, $expectedAddress, '59650 '.$expectedTown), $this->lines($shipment));
+
+		// Neither the object in memory nor the saved one changes.
+		$this->assertSame(array($address, $town), array($shipment->thirdparty->address, $shipment->thirdparty->town));
+		$saved = Fixtures::fetch($shipment->id)->thirdparty;
+		$this->assertSame(array($address, $town), array($saved->address, $saved->town));
+	}
+
+	public function testOverseasAddress(): void
+	{
+		global $db;
+		$company = Fixtures::company(array(
+			'address' => '3, rue de l\'Océan', 'zip' => '97400', 'town' => 'Saint-Denis', 'country_id' => dol_getIdFromCode($db, 'RE', 'c_country', 'code', 'rowid'), 'country_code' => 'RE',
+		));
+		$lines = $this->lines(Fixtures::shipment($company));
+		$this->assertSame(array('3 RUE DE L\'OCEAN', '97400 SAINT-DENIS'), array_slice($lines, 1, 2));
+		$this->assertCount(4, $lines);
+		$this->assertSame(mb_strtoupper($lines[3]), $lines[3]);
+	}
+
+	public function testForeignAddressKeepsItsAccents(): void
+	{
+		global $db;
+		$company = Fixtures::company(array(
+			'address' => 'Königstraße 5, 2. OG', 'zip' => '70173', 'town' => 'Köln', 'country_id' => dol_getIdFromCode($db, 'DE', 'c_country', 'code', 'rowid'), 'country_code' => 'DE',
+		));
+		$shipment = Fixtures::shipment($company);
+		$this->assertSame(array($company->name, 'Königstraße 5, 2. OG', '70173 KÖLN', 'ALLEMAGNE'), $this->lines($shipment));
+		$this->assertSame('Köln', $shipment->thirdparty->town);
+	}
+
+	public function testMissingCountryIsTheOneOfTheSender(): void
+	{
+		$shipment = Fixtures::shipment(Fixtures::company(array('address' => '1, allée Bleue', 'town' => 'Orléans')));
+		$shipment->thirdparty->country_id = 0;
+		$shipment->thirdparty->country_code = '';
+		$this->assertSame(array('1 ALLEE BLEUE', '59000 ORLEANS'), array_slice($this->lines($shipment), 1));
 	}
 
 	public function testIncompleteAddress(): void

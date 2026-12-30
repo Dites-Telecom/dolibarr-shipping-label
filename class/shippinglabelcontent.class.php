@@ -14,6 +14,9 @@ require_once __DIR__.'/lbxfile.class.php';
  */
 class ShippingLabelContent
 {
+	/** Country codes of France and its overseas territories, which share La Poste's rules */
+	const FRENCH_COUNTRIES = array('FR', 'GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF', 'NC', 'PF', 'WF', 'TF');
+
 	/**
 	 * @param Expedition $shipment Shipment
 	 * @return bool True if a label can be printed in its current status
@@ -68,14 +71,49 @@ class ShippingLabelContent
 		if ($contact) {
 			$parts[] = $contact->getFullName($langs, 1);
 		}
-		$parts[] = dol_format_address($addressHolder, 0, "\n", $langs);
 		$country = $addressHolder->country_code ? $addressHolder->country_code : $company->country_code;
+		$parts[] = self::formatAddress($addressHolder, $country ? $country : $sender->country_code, $langs);
 		if ($country && $country !== $sender->country_code) {
 			$langs->load('dict');
-			$parts[] = $langs->transnoentitiesnoconv('Country'.$country);
+			$parts[] = mb_strtoupper($langs->transnoentitiesnoconv('Country'.$country), 'UTF-8');
 		}
 
 		return array('destinataire' => self::clean(implode("\n", $parts)), 'reference' => (string) $shipment->ref);
+	}
+
+	/**
+	 * Writes an address the way La Poste asks for. Abroad, only the town changes: removing accents or
+	 * punctuation could make a valid address wrong.
+	 *
+	 * @param Societe|Contact $holder  Owner of the address, left unchanged
+	 * @param string          $country Country code of the destination
+	 * @param Translate       $langs   Translations
+	 * @return string Address without name nor country
+	 */
+	private static function formatAddress($holder, $country, $langs)
+	{
+		if (in_array($country, self::FRENCH_COUNTRIES, true)) {
+			return self::toPostalCapitals(dol_format_address($holder, 0, "\n", $langs));
+		}
+		$copy = clone $holder;
+		$copy->town = mb_strtoupper((string) $holder->town, 'UTF-8');
+		return dol_format_address($copy, 0, "\n", $langs);
+	}
+
+	/**
+	 * @param string $text Text
+	 * @return string Same lines in capitals, without accents nor punctuation except ' - / and &
+	 */
+	private static function toPostalCapitals($text)
+	{
+		$text = strtr($text, array('œ' => 'oe', 'Œ' => 'OE', 'æ' => 'ae', 'Æ' => 'AE', '’' => "'", '‘' => "'", '–' => '-', '—' => '-'));
+		// "B.P. 18" becomes "BP 18", while any other dot separates words: "St.Martin" becomes "St Martin".
+		$text = preg_replace_callback('/(?<!\pL)\pL(?:\.\pL)+(?!\pL)\.?/u', static function ($match) {
+			return str_replace('.', '', $match[0]).' ';
+		}, $text);
+		$text = preg_replace("~(?!['/&-])\pP~u", ' ', $text);
+		$text = preg_replace('/\h+/u', ' ', $text);
+		return mb_strtoupper(dol_string_unaccent($text), 'UTF-8');
 	}
 
 	/**

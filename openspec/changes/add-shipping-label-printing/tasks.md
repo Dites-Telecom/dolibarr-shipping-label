@@ -5,7 +5,7 @@
 - [x] 1.1 Lire le contrat du SDK Brother b-PAC et consigner dans `design.md` s'il autorise la redistribution de `bpac.js` dans un module public ; résultat : conditions incompatibles avec Apache 2.0, repli appliqué (décision 2)
 - [x] 1.2 Vérifier sur le poste de la QL-700, avec le serveur Dolibarr en HTTPS, que l'extension est détectée et qu'une étiquette sort ; résultat : vérifié directement avec le module 1.0.1, sans passer par la page de test temporaire
 - [x] 1.3 Servir le même modèle par un script PHP sans connexion dont l'adresse finit par `.lbx` et vérifier que b-PAC l'ouvre ; en cas d'échec, revoir la décision 6 de `design.md` avant de continuer
-- [ ] 1.4 Créer, avec `dev/build_templates.py`, le modèle par défaut DK-22205 (continu 62 mm) et le modèle DK-11208, avec les champs `destinataire` et `reference`, et vérifier par une impression qu'une adresse de sept lignes tient sans être coupée, et que le support lu par `GetMediaName` figure dans la liste de la QL-700
+- [ ] 1.4 Imprimer sur la QL-700 le DK-22205 en paysage de 100 × 62 mm produit par la tâche 3.8, avant toute mise en service ; vérifier le sens de lecture, la coupe à 100 mm, qu'une adresse de sept lignes tient, qu'une ligne de 38 majuscules reste sur une seule ligne avec des lettres d'au moins 2,5 mm, et que le support lu par `GetMediaName` figure dans la liste de la QL-700
 - [x] 1.5 S'assurer qu'aucune page de test ne reste sur le serveur ; résultat : sans objet, elle n'y a jamais été déposée
 
 ## 2. Socle du module
@@ -24,12 +24,14 @@
 - [x] 3.5 Vérifier par un test que les modèles d'étiquette n'apparaissent pas dans la liste des modèles de bordereau
 - [x] 3.6 Développer l'accès aux fichiers des modèles et vérifier par des tests qu'un nom inconnu, un chemin détourné ou une autre entité répond 404
 - [ ] 3.7 Documenter la création d'un modèle et la modification du modèle par défaut dans P-touch Editor, et vérifier les deux procédures sur une instance de test
+- [x] 3.8 Livrer DK-22205 en 100 × 62 mm avec des réglages contrôlés sur l'image rendue par b-PAC, adapter les tests qui attendent « 62 × 29 mm », et mettre à jour le README (format, modèle déjà modifié) ; vérifier que le panneau affiche « 100 × 62 mm »
 
 ## 4. Contenu de l'étiquette
 
 - [x] 4.1 Développer la composition du destinataire et vérifier par des tests chaque scénario de `shipping-label-content` sur le choix de l'adresse, le pays et les données exclues
 - [x] 4.2 Développer le point d'accès JSON et vérifier par des tests le refus pour un utilisateur sans droit, un utilisateur externe, une autre entité, un brouillon, un modèle inactif et une adresse incomplète
-- [x] 4.3 Comparer l'étiquette et le bordereau sur trois expéditions de test (contact de livraison, tiers seul, contact d'une autre société) et vérifier que nom et adresse concordent
+- [x] 4.3 Après la tâche 4.4, comparer l'étiquette et le bordereau sur trois expéditions de test (contact de livraison, tiers seul, contact d'une autre société) et vérifier que les noms sont identiques et que l'adresse est la même, à son écriture postale près
+- [x] 4.4 Développer l'écriture postale de l'adresse et vérifier par des tests chaque scénario des exigences « Écriture de l'adresse en France », « Écriture de l'adresse à l'étranger » et « Données d'origine conservées », ainsi qu'une destination outre-mer et une ligne de plus de 38 caractères non tronquée
 
 ## 5. Impression
 
@@ -52,7 +54,7 @@
 
 ## 7. Validation d'ensemble
 
-- [ ] 7.1 Sur le poste de la QL-700, imprimer trois expéditions réelles avec le modèle par défaut DK-22205 et vérifier adresse, accents, coupe et absence de changement de statut
+- [ ] 7.1 Sur le poste de la QL-700, imprimer trois expéditions réelles avec le modèle par défaut DK-22205 et vérifier adresse en majuscules, accents conservés dans les noms, coupe et absence de changement de statut
 - [ ] 7.2 Télécharger le modèle par défaut, le modifier dans P-touch Editor, le redéposer et vérifier que l'étiquette imprimée reflète la modification, puis rétablir l'original
 - [ ] 7.3 Activer DK-11208, changer le rouleau et choisir ce modèle dans la fenêtre d'impression, puis vérifier qu'une étiquette de 38 × 90 mm sort correctement
 - [ ] 7.4 Débrancher l'imprimante puis désactiver l'extension, et vérifier que chaque message d'échec est le bon
