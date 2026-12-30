@@ -230,10 +230,9 @@ Il ne remplace pas un test d'intrusion. Les constats « à confirmer » et la co
 Le projet utilise [OpenSpec](https://github.com/Fission-AI/OpenSpec) :
 
 ```shell
-openspec show add-shipping-label-printing
-openspec show add-address-label-printing
-openspec validate add-shipping-label-printing --strict
-openspec validate add-address-label-printing --strict
+openspec list --specs
+openspec show label-printing --type spec
+openspec validate --specs --strict
 ```
 
 ## Licence
