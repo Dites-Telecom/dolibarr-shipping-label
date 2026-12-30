@@ -24,7 +24,7 @@ final class LbxFileTest extends TestCase
 	public function testShippedTemplates(): void
 	{
 		$dir = dirname(__DIR__, 2).'/templates/';
-		$this->assertSame('62 × 29 mm', (new LbxFile($dir.'DK-22205.lbx'))->getSize());
+		$this->assertSame('100 × 62 mm', (new LbxFile($dir.'DK-22205.lbx'))->getSize());
 		$this->assertSame('90 × 38 mm', (new LbxFile($dir.'DK-11208.lbx'))->getSize());
 		$this->assertSame(array('destinataire', 'reference'), (new LbxFile($dir.'DK-22205.lbx'))->fields);
 	}

@@ -10,7 +10,7 @@ Motivation et périmètre : voir `proposal.md`. Comportement attendu : voir `spe
 - Les statuts sont `-1` annulée, `0` brouillon, `1` validée, `2` clôturée et `3` en cours.
 - Le modèle de bordereau `espadon` cherche le contact `SHIPPING` sur l'objet d'origine s'il existe, sinon sur l'expédition. Il compose ensuite le nom avec `pdfBuildThirdpartyName()` et l'adresse avec `pdf_build_address()`.
 
-Une page de test hors Dolibarr, servie par `http://localhost`, a imprimé avec succès sur une QL-700 avec un rouleau continu de 62 mm. Elle utilisait un client b-PAC écrit pour l'occasion, dont le module reprend le principe. Le module a ensuite imprimé une étiquette depuis le serveur Dolibarr en HTTPS, avec un modèle servi par sa propre adresse. Reste à vérifier : l'impression au format DK-11208.
+Une page de test hors Dolibarr, servie par `http://localhost`, a imprimé avec succès sur une QL-700 avec un rouleau continu de 62 mm. Elle utilisait un client b-PAC écrit pour l'occasion, dont le module reprend le principe. Le module a ensuite imprimé une étiquette depuis le serveur Dolibarr en HTTPS, avec un modèle servi par sa propre adresse. Reste à vérifier : l'impression en paysage, qui concerne les deux modèles livrés.
 
 ### Gestion des modèles PDF dans Dolibarr
 
@@ -65,6 +65,19 @@ Méthodes utilisées par le module :
 
 L'extension signale sa présence par la classe `bpac-extension-installed` sur `document.body`, parfois après le chargement de la page.
 
+### Règles d'adressage de La Poste
+
+Sources consultées en décembre 2026 : [aide en ligne](https://aide.laposte.fr/kb/guide/fr/comment-saisir-correctement-une-destination-CqmMXgvqbs), valable pour le courrier et les colis ; spécification SP8855 v1.14, [volume 2](https://lastation.laposte.fr/sites/p8_u1/files/2026-07/SP8855-Volume%202_V1.14%20-%20Adressage%20des%20plis.pdf) et [volume 4](https://lastation.laposte.fr/sites/p8_u1/files/2026-07/SP8855-Volume%204_V1.14%20-%20Signaletique%20du%20pli.pdf), écrite pour la presse et utilisée ici comme repère. La norme AFNOR NF Z10-011, payante, n'a pas été consultée.
+
+| Règle | Source |
+|---|---|
+| 6 lignes au maximum en France, 7 à l'étranger, 38 caractères par ligne | Aide en ligne |
+| Majuscules obligatoires sur la ligne du code postal, conseillées dès la ligne 3 | Aide en ligne |
+| Pas de ponctuation ni d'italique | Aide en ligne |
+| Pas d'accents (recommandation) | SP8855, volume 4 |
+| Caractères de 2,5 à 5 mm de haut ; un autre passage du volume 4 admet 1,8 mm | SP8855, volumes 2 et 4 |
+| À l'étranger, suivre les normes locales | Aide en ligne |
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -107,6 +120,14 @@ Un seul fichier du module, `js/bpac_client.js`, dialogue avec l'extension par le
 Un service PHP renvoie `destinataire` et `reference` en JSON. Il suit les règles de choix du bordereau, réutilise `pdfBuildThirdpartyName()` pour le nom et `dol_format_address()` pour l'adresse, puis ajoute le pays s'il diffère.
 
 *Alternative écartée* : appeler `pdf_build_address()`. Selon la configuration, cette fonction ajoute téléphone, e-mail ou numéro de TVA, que les specs excluent.
+
+Le module met ensuite l'adresse en forme, à part des noms, selon les règles de `shipping-label-content`. Le traitement complet est réservé à la France, outre-mer compris : ailleurs, retirer accents ou virgules pourrait rendre fausse une adresse valide. Les apostrophes et les tirets sont conservés, comme dans l'exemple « 25 RUE DE L'EGLISE » de La Poste.
+
+*Alternatives écartées* :
+
+- Normaliser aussi les noms : les majuscules n'y sont pas exigées, et le nom doit rester celui du client.
+- Abréger ou tronquer les lignes trop longues : risque de rendre l'adresse fausse.
+- Corriger les fiches des tiers : l'impression ne doit pas modifier les données de Dolibarr.
 
 ### 4. Données chargées au clic sur « Imprimer »
 
@@ -163,8 +184,23 @@ Les réglages sont enregistrés côté serveur, avec le jeton anti-CSRF de Dolib
 
 Le code du module est écrit pour ce projet et publié sous Apache 2.0. Il n'inclut aucun fichier tiers. L'extension et le composant client b-PAC sont installés sur chaque poste depuis le site de Brother. Le squelette ModuleBuilder et la page des modèles d'expédition de Dolibarr, sous GPL, ne doivent pas être copiés dans le dépôt : seule leur présentation est reprise. Les modèles `.lbx` livrés sont produits par `dev/build_templates.py`, écrit pour ce projet, et non dérivés des exemples installés avec P-touch Editor. Ils restent modifiables dans ce logiciel.
 
+### 10. DK-22205 en paysage, 100 × 62 mm
+
+Le rouleau de 62 mm limitait la largeur du texte : dans l'ancien format de 62 × 29 mm, une ligne de 38 majuscules était réduite à environ 1,85 mm de haut. En paysage, le texte suit la longueur du rouleau. Avec 100 mm, la même ligne mesure de 2,7 à 3,1 mm selon les lettres, et une adresse courte environ 3,6 mm. Ces hauteurs ont été relevées sur l'image produite par b-PAC, sans impression.
+
+Le champ `destinataire` utilise un cadre fixe (`FIXEDFRAME`) sans retour à la ligne : le texte est réduit jusqu'à ce que la ligne la plus longue tienne. Au-delà de 38 caractères, les lettres peuvent descendre sous 2,5 mm.
+
+*Alternatives écartées* :
+
+- 90 mm : environ 2,6 mm, trop proche du minimum de 2,5 mm.
+- Allonger l'étiquette en portrait : la largeur du texte resterait limitée.
+- Garder le cadre `LONGTEXTFIXED` de DK-11208 : b-PAC y coupe une ligne longue en deux au lieu de la réduire.
+
 ## Risks / Trade-offs
 
+- [L'impression en paysage n'a jamais été testée] → L'image rendue par b-PAC est correcte et le support est reconnu comme « 62mm » ; l'essai sur la QL-700 reste à faire avant la mise en service (tâche 1.4).
+- [Une étiquette consomme 3,4 fois plus de rouleau qu'à 29 mm] → Accepté pour la lisibilité ; un modèle plus court peut être déposé.
+- [Un DK-22205 déjà modifié et redéposé garde l'ancien format] → Comportement voulu ; « Rétablir le modèle d'origine » donne le nouveau, ce que le README signale.
 - [L'extension refuse le domaine de Dolibarr] → Vérifié avant tout autre développement (tâche 1.2).
 - [b-PAC n'ouvre pas un modèle servi par le module] → Vérifié juste après (tâche 1.3) ; à défaut, revoir la décision 6 avant de poursuivre.
 - [Le protocole de l'extension change] → Client isolé dans un seul fichier, délai maximal et message d'échec explicite.

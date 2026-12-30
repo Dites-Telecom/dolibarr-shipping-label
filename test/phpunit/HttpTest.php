@@ -110,7 +110,7 @@ final class HttpTest extends TestCase
 			$reply = self::label($profile, self::$shipment->id);
 			$this->assertSame(200, $reply['status']);
 			$this->assertSame(array(
-				'destinataire' => "Client HTTP\n12 rue de l'Église\n59000 LILLE", 'reference' => self::$shipment->ref,
+				'destinataire' => "Client HTTP\n12 RUE DE L'EGLISE\n59000 LILLE", 'reference' => self::$shipment->ref,
 			), $reply['json']);
 		}
 	}

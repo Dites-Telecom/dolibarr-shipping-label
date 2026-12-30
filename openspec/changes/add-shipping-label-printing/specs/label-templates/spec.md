@@ -7,7 +7,7 @@ Permet d'adapter l'impression au rouleau chargé dans l'imprimante en gérant de
 ## ADDED Requirements
 
 ### Requirement: Modèles livrés
-Le module SHALL être distribué avec un modèle par défaut pour rouleau continu de 62 mm, DK-22205 (coupé à 29 mm), et avec un modèle DK-11208 (38 × 90 mm).
+Le module SHALL être distribué avec un modèle par défaut pour rouleau continu de 62 mm, DK-22205 (étiquette de 100 × 62 mm, en paysage), et avec un modèle DK-11208 (38 × 90 mm).
 
 #### Scenario: Première activation
 - **WHEN** un administrateur active le module pour la première fois
@@ -22,6 +22,14 @@ Le module SHALL être distribué avec un modèle par défaut pour rouleau contin
 #### Scenario: Suppression d'un modèle livré
 - **WHEN** un administrateur consulte un modèle livré avec le module
 - **THEN** il peut le modifier ou le désactiver, mais pas le supprimer
+
+### Requirement: Taille du texte de DK-22205
+Avec le modèle DK-22205 livré, les majuscules de l'adresse MUST mesurer entre 2,5 et 5 mm de haut tant que l'adresse respecte les limites de La Poste : 6 lignes de 38 caractères en France, 7 lignes à l'étranger.
+
+#### Scenario: Adresse aux limites de La Poste
+- **WHEN** l'utilisateur imprime avec DK-22205 une adresse de six lignes, dont une de 38 caractères en majuscules
+- **THEN** chaque ligne de l'adresse est imprimée sur une seule ligne, sans être coupée
+- **AND** les majuscules mesurent au moins 2,5 mm de haut
 
 ### Requirement: Modification d'un modèle livré
 Le système SHALL permettre à un administrateur de télécharger un modèle livré, y compris celui par défaut, de le modifier dans P-touch Editor, puis de déposer sa version modifiée, qui remplace l'original à l'impression.
