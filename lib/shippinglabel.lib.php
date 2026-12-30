@@ -77,7 +77,14 @@ function shippinglabel_fetch_record($db, $user, $element, $id)
 		? restrictedArea($user, 'contact', $id, 'socpeople&societe', '', '', 'rowid', 0, 1)
 		: restrictedArea($user, 'societe', $id, '&societe', '', 'fk_soc', 'rowid', 0, 1);
 	$record = $isContact ? new Contact($db) : new Societe($db);
-	return $allowed && $record->fetch($id) > 0 ? $record : null;
+	if (!$allowed || $record->fetch($id) <= 0) {
+		return null;
+	}
+	// Same check as contact/card.php: restrictedArea() ignores private contacts before Dolibarr 24.0.3.
+	if ($isContact && $record->priv && (int) $record->user_creation_id !== (int) $user->id) {
+		return null;
+	}
+	return $record;
 }
 
 /**

@@ -12,16 +12,16 @@ services:
       interval: 3s
       retries: 40
   dolibarr:
-    image: dolibarr/dolibarr:24.0.3
+    image: dolibarr/dolibarr:${DOLIBARR_VERSION:-24.0.4}
     depends_on:
       db: { condition: service_healthy }
-    ports: ["127.0.0.1:8124:80"]
+    ports: ["127.0.0.1:${DOLIBARR_PORT:-8124}:80"]
     environment:
       DOLI_DB_HOST: db
       DOLI_DB_NAME: dolibarr
       DOLI_DB_USER: root
       DOLI_DB_PASSWORD: dev-only
-      DOLI_URL_ROOT: http://localhost:8124
+      DOLI_URL_ROOT: http://localhost:${DOLIBARR_PORT:-8124}
       DOLI_ADMIN_LOGIN: admin
       DOLI_ADMIN_PASSWORD: dev-only
       DOLI_INSTALL_AUTO: 1

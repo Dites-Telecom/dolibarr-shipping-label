@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+if (!defined('DOL_DOCUMENT_ROOT')) {
+	exit;	// Opened by its URL
+}
+
 require_once DOL_DOCUMENT_ROOT.'/core/class/commonhookactions.class.php';
 
 /**

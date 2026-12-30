@@ -7,6 +7,9 @@
  * Loads Dolibarr for the tests. They create data: only use a disposable instance (dev/docker-compose.yml).
  */
 
+if (PHP_SAPI !== 'cli') {
+	exit;	// Opened by its URL, on a server that received a copy of the repository
+}
 if (getenv('SHIPPINGLABEL_TEST') !== '1') {
 	fwrite(STDERR, "These tests write to the Dolibarr database. Set SHIPPINGLABEL_TEST=1 on a disposable instance.\n");
 	exit(1);

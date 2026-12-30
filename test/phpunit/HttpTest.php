@@ -229,6 +229,31 @@ final class HttpTest extends TestCase
 		$this->assertStringContainsString('L\'adresse de cette fiche', $reply['json']['error']);
 	}
 
+	/** Dolibarr 24.0.0 to 24.0.2 does not check this by itself: also run this test there, with DOLIBARR_VERSION. */
+	public function testPrivateContactIsForItsCreatorOnly(): void
+	{
+		global $db;
+		$own = self::customers()[0];
+		$contact = Fixtures::contact($own, array('priv' => 1));
+		$replies = fn () => array(
+			self::label('limited', $contact->id, 'DK-22205', 'contact'),
+			self::address('limited', 'socid='.$own->id.'&contactid='.$contact->id),
+		);
+		$list = fn () => str_replace(array('&amp;', '&#38;'), '&', self::as('limited', '/societe/contact.php?id='.$own->id)['body']);
+		$icon = 'ajax/label.php?element=contact&id='.$contact->id.'"';
+		foreach ($replies() as $i => $reply) {
+			$this->assertSame(403, $reply['status'], (string) $i);
+			$this->assertSame(array('error'), array_keys($reply['json']));
+		}
+		$this->assertStringNotContainsString($icon, $list());
+
+		$db->query('UPDATE '.MAIN_DB_PREFIX.'socpeople SET fk_user_creat = '.((int) self::$limitedId).' WHERE rowid = '.((int) $contact->id));
+		foreach ($replies() as $i => $reply) {
+			$this->assertSame(200, $reply['status'], (string) $i);
+		}
+		$this->assertStringContainsString($icon, $list());
+	}
+
 	public function testPrintingAnAddressChangesNothing(): void
 	{
 		global $db;
@@ -432,6 +457,88 @@ final class HttpTest extends TestCase
 			$this->assertStringContainsString($text, html_entity_decode($page, ENT_QUOTES));
 		}
 		$this->assertStringNotContainsString('ShippingLabel', preg_replace('/<script.*?<\/script>|data-config="[^"]*"/s', '', $page), 'Missing translation');
+	}
+
+	/** Dolibarr's tooltips turn their text into HTML. */
+	public function testFieldNamesStayTextInTheTooltip(): void
+	{
+		$names = array('<img src=x onerror=alert(1)>', '&lt;b&gt;', 'Logo & "Fils" été');
+		$fields = array_merge(array('destinataire', 'reference'), array_map(fn ($name) => htmlspecialchars($name, ENT_QUOTES | ENT_XML1), $names));
+		$source = Fixtures::lbx(sys_get_temp_dir().'/'.uniqid('lbx'), Fixtures::xml($fields));
+		self::submit(array('action' => 'upload', 'templatefile' => new CURLFile($source, 'application/octet-stream', 'Tooltip.lbx')));
+		unlink($source);
+		$page = self::as('admin', self::MODULE.'/admin/setup.php')['body'];
+		self::submit(array('action' => 'confirm_delete', 'value' => 'Tooltip', 'confirm' => 'yes'));
+
+		// What the browser does: decode the attribute, then read the result as HTML
+		$parse = function (string $html): DOMXPath {
+			$document = new DOMDocument();
+			@$document->loadHTML('<?xml encoding="utf-8"?>'.$html);
+			return new DOMXPath($document);
+		};
+		$found = false;
+		foreach ($parse($page)->query('//*[contains(@title, "Tooltip")]/@title') as $title) {
+			$tooltip = $parse('<div>'.$title->nodeValue.'</div>');
+			$text = $tooltip->query('//div')->item(0)->textContent;
+			if (str_contains($text, 'destinataire')) {
+				$found = true;
+				$this->assertStringContainsString(implode(', ', $names), $text);
+				$this->assertSame(0, $tooltip->query('//img|//b')->length);
+			}
+		}
+		$this->assertTrue($found, 'Tooltip not found');
+	}
+
+	public function testUploadWarnsThatTemplatesArePublic(): void
+	{
+		$page = html_entity_decode(self::as('admin', self::MODULE.'/admin/setup.php')['body'], ENT_QUOTES);
+		$this->assertStringContainsString('lisible sans connexion, même inactif', $page);
+	}
+
+	public function testUploadGoesThroughTheAntivirus(): void
+	{
+		global $conf, $db;
+		$source = Fixtures::lbx(sys_get_temp_dir().'/'.uniqid('lbx'), Fixtures::xml());
+		$path = DOL_DATA_ROOT.'/shippinglabel/templates/Scan.lbx';
+		$upload = fn () => self::submit(array(
+			'action' => 'upload', 'replace' => '1', 'templatefile' => new CURLFile($source, 'application/octet-stream', 'Scan.lbx'),
+		));
+		$command = fn (string $path) => dolibarr_set_const($db, 'MAIN_ANTIVIRUS_COMMAND', $path, 'chaine', 0, '', $conf->entity);
+		dolibarr_set_const($db, 'MAIN_ANTIVIRUS_UPLOAD_ON', '1', 'chaine', 0, '', $conf->entity);
+		try {
+			// Exit code 1: virus found. Missing command: no verdict.
+			foreach (array('/bin/false', '/bin/absent') as $refusing) {
+				$command($refusing);
+				$this->assertStringContainsString('antivirus de Dolibarr a refusé', $upload(), $refusing);
+				$this->assertFileDoesNotExist($path, $refusing);
+			}
+			$command('/bin/true');
+			$this->assertStringContainsString('data-template="Scan"', $upload());
+			$this->assertFileExists($path);
+
+			// A refusal leaves the template in use untouched
+			$before = file_get_contents($path);
+			Fixtures::lbx($source, Fixtures::xml(array('destinataire', 'reference', 'logo')));
+			$command('/bin/false');
+			$upload();
+			$this->assertSame($before, file_get_contents($path));
+		} finally {
+			dolibarr_del_const($db, 'MAIN_ANTIVIRUS_UPLOAD_ON', $conf->entity);
+			dolibarr_del_const($db, 'MAIN_ANTIVIRUS_COMMAND', $conf->entity);
+			unlink($source);
+			self::submit(array('action' => 'confirm_delete', 'value' => 'Scan', 'confirm' => 'yes'));
+		}
+	}
+
+	public function testFilesThatAreNotPagesAnswerNothing(): void
+	{
+		$root = dirname(__DIR__, 2);
+		$files = array_merge(glob($root.'/class/*.php'), glob($root.'/lib/*.php'), glob($root.'/core/modules/*.php'), glob($root.'/test/phpunit/{bootstrap,fake_proxy}.php', GLOB_BRACE));
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$reply = self::request('', self::MODULE.substr($file, strlen($root)));
+			$this->assertSame(array('status' => 200, 'body' => ''), $reply, $file);
+		}
 	}
 
 	public function testSetupIsForAdministratorsOnly(): void

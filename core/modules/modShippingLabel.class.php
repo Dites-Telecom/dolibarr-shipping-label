@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+if (!defined('DOL_DOCUMENT_ROOT')) {
+	exit;	// Opened by its URL
+}
+
 include_once DOL_DOCUMENT_ROOT.'/core/modules/DolibarrModules.class.php';
 
 /**

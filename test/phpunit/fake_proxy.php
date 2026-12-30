@@ -8,6 +8,10 @@
  * /version/X answers X, anything else answers as GitHub does for a missing file. Prints its port.
  */
 
+if (PHP_SAPI !== 'cli') {
+	exit;	// Opened by its URL, on a server that received a copy of the repository
+}
+
 $server = stream_socket_server('tcp://127.0.0.1:0');
 echo substr(strrchr(stream_socket_get_name($server, false), ':'), 1)."\n";
 
