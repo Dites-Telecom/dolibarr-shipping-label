@@ -131,13 +131,13 @@ La détection, l'aperçu, le test et la vérification demandent b-PAC sur le pos
 | `DK-22205` | Rouleau continu de 62 mm, étiquette de 100 × 62 mm en paysage | Actif, par défaut |
 | `DK-11208` | Étiquettes prédécoupées de 38 × 90 mm | Inactif |
 
-**Modifier un modèle livré :** téléchargez-le depuis le panneau, modifiez-le dans P-touch Editor, enregistrez-le au format `.lbx` sous le même nom, puis redéposez-le et confirmez le remplacement. « Rétablir le modèle d'origine » annule vos modifications. Un modèle livré que vous avez modifié garde son format et ses réglages lors d'une mise à jour du module : rétablissez l'original pour obtenir le nouveau, par exemple `DK-22205`, passé de 62 × 29 mm à 100 × 62 mm, ou `DK-11208`, qui ne coupe plus en deux une ligne d'adresse trop longue.
+**Modifier un modèle livré :** téléchargez-le depuis le panneau, modifiez-le dans P-touch Editor, enregistrez-le au format `.lbx` sous le même nom, puis redéposez-le et confirmez le remplacement. « Rétablir le modèle d'origine » annule vos modifications. Un modèle livré que vous avez modifié garde son format et ses réglages lors d'une mise à jour du module : rétablissez l'original pour obtenir le nouveau, par exemple `DK-22205`, passé de 62 × 29 mm à 100 × 62 mm, ou `DK-11208`, qui ne coupe plus en deux une ligne d'adresse trop longue. De même, un modèle livré que vous avez modifié garde l'adresse en Arial, alors que les originaux l'impriment désormais en Verdana.
 
 **Créer un modèle :** le plus simple est de partir d'une copie de `DK-22205`, dont le champ `destinataire` est déjà réglé, et de l'enregistrer sous un autre nom. Sinon :
 
 1. Dans P-touch Editor, choisissez l'étiqueteuse et le rouleau.
 2. Ajoutez deux objets texte. Dans leurs propriétés, nommez-les exactement `destinataire` et `reference`.
-3. Dans les propriétés de texte de `destinataire`, choisissez « Taille de cadre fixe » et la réduction automatique du texte, puis agrandissez le cadre pour sept lignes, sur toute la largeur de l'étiquette. Avec « Taille libre », les lignes longues sont coupées à l'impression, sans message.
+3. Dans les propriétés de texte de `destinataire`, choisissez « Taille de cadre fixe » et la réduction automatique du texte, puis agrandissez le cadre pour sept lignes, sur toute la largeur de l'étiquette. Avec « Taille libre », les lignes longues sont coupées à l'impression, sans message. Choisissez la police Verdana, en 12 points au plus : La Poste la cite parmi les polices reconnues, de 9 à 12 points, et Windows la fournit. Une police absente du poste d'impression est remplacée par Arial, sans message.
 4. Enregistrez au format `.lbx`. Le nom du fichier, de 50 caractères au plus et sans accent, devient celui du modèle.
 5. Déposez le fichier dans le panneau, contrôlez l'aperçu, puis activez le modèle.
 6. Imprimez une adresse de sept lignes, dont une de 38 caractères, et vérifiez qu'elle est entière : l'adresse d'exemple de l'aperçu est trop courte pour le montrer.

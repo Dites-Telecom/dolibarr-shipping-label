@@ -44,6 +44,27 @@ final class LbxFileTest extends TestCase
 		$this->assertSame('false', $controls->item(0)->getAttribute('autoLF'));
 	}
 
+	/** La Poste recognizes Verdana, from 9 to 12 points, and Windows always has it: b-PAC silently replaces a missing font. */
+	#[TestWith(array('DK-22205'))]
+	#[TestWith(array('DK-11208'))]
+	public function testAddressFont(string $name): void
+	{
+		$document = new DOMDocument();
+		$document->loadXML((string) file_get_contents('zip://'.dirname(__DIR__, 2).'/templates/'.$name.'.lbx#label.xml'));
+		$fonts = (new DOMXPath($document))->query('//*[local-name()="text"][.//@objectName="destinataire"]//*[local-name()="ptFontInfo"]');
+		$this->assertCount(2, $fonts);	// The field, then its sample text
+		foreach ($fonts as $font) {
+			$values = array();
+			foreach ($font->childNodes as $node) {
+				foreach ($node->attributes as $attribute) {
+					$values[$attribute->name] = $attribute->value;
+				}
+			}
+			$expected = array('name' => 'Verdana', 'size' => '12pt', 'weight' => '400', 'italic' => 'false', 'underline' => '0', 'textColor' => '#000000');
+			$this->assertSame($expected, array_intersect_key(array_replace($expected, $values), $expected));
+		}
+	}
+
 	public static function formats(): array
 	{
 		return array(

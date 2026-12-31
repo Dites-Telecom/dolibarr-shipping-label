@@ -131,13 +131,13 @@ Detection, preview, test and check need b-PAC on the computer. Settings can be s
 | `DK-22205` | 62 mm continuous roll, 100 × 62 mm label in landscape | Enabled, default |
 | `DK-11208` | 38 × 90 mm die-cut labels | Disabled |
 
-**Change a shipped template:** download it from the setup page, edit it in P-touch Editor, save it as `.lbx` under the same name, then upload it again and confirm the replacement. "Restore the original template" undoes your changes. A shipped template that you modified keeps its format and settings when the module is updated: restore the original to get the new one, for example `DK-22205`, which went from 62 × 29 mm to 100 × 62 mm, or `DK-11208`, which no longer splits a long address line in two.
+**Change a shipped template:** download it from the setup page, edit it in P-touch Editor, save it as `.lbx` under the same name, then upload it again and confirm the replacement. "Restore the original template" undoes your changes. A shipped template that you modified keeps its format and settings when the module is updated: restore the original to get the new one, for example `DK-22205`, which went from 62 × 29 mm to 100 × 62 mm, or `DK-11208`, which no longer splits a long address line in two. Likewise, a shipped template that you modified keeps the address in Arial, while the originals now print it in Verdana.
 
 **Create a template:** the easiest way is to start from a copy of `DK-22205`, whose `destinataire` field is already set up, and save it under another name. Otherwise:
 
 1. In P-touch Editor, choose the label printer and the roll.
 2. Add two text objects. In their properties, name them exactly `destinataire` (recipient) and `reference`.
-3. In the text properties of `destinataire`, choose the fixed frame size and the automatic reduction of the text, then enlarge the frame to hold seven lines, over the full width of the label. With the free size, long lines are cut off when printing, without any message.
+3. In the text properties of `destinataire`, choose the fixed frame size and the automatic reduction of the text, then enlarge the frame to hold seven lines, over the full width of the label. With the free size, long lines are cut off when printing, without any message. Choose the Verdana font, at most 12 points: La Poste lists it among the fonts it recognizes, from 9 to 12 points, and Windows includes it. A font missing from the printing computer is replaced with Arial, without any message.
 4. Save as `.lbx`. The name of the file, at most 50 characters long and without accents, becomes the name of the template.
 5. Upload the file on the setup page, check the preview, then enable the template.
 6. Print an address of seven lines, one of them 38 characters long, and check that it is complete: the sample address of the preview is too short to show it.

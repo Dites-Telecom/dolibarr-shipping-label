@@ -15,22 +15,24 @@ OUT = Path(__file__).resolve().parent.parent / "templates"
 # Sizes in points. "paper" is the media id used by the QL driver. For landscape labels, width and
 # height describe the roll and object positions use the rotated page.
 # The address is reduced until its longest line fits, never wrapped: La Poste wants the street on one line.
+# It is in Verdana, at most 12 points: La Poste recognizes this font from 9 to 12 points, and Windows always has it.
+# b-PAC silently replaces a font missing from the computer with Arial.
 TEMPLATES = {
     # 62 mm continuous roll, cut at 100 mm. With 38 capitals, La Poste's limit, letters stay higher than
     # the 2.5 mm it asks for.
     "DK-22205": dict(
         paper=259, width=175.7, height=283.5, margins=(4.3, 8.4, 4.4, 8.4), orientation="landscape",
-        address=(8.4, 4.3, 266.7, 145, 14), reference=(8.4, 154.3, 266.7, 17, 11)),
+        address=(8.4, 4.3, 266.7, 145, 12), reference=(8.4, 154.3, 266.7, 17, 11)),
     "DK-11208": dict(  # 38 x 90 mm die-cut labels. With 38 capitals, letters stay higher than 2.3 mm.
         paper=272, width=107.7, height=255.1, margins=(4.3, 8.4, 4.4, 8.4), orientation="landscape",
-        address=(8.4, 4.3, 238.3, 80, 14), reference=(8.4, 86.3, 238.3, 17, 11)),
+        address=(8.4, 4.3, 238.3, 80, 12), reference=(8.4, 86.3, 238.3, 17, 11)),
 }
 
 
-def text(name, index, box, bold, align, sample, wrap=True):
+def text(name, index, box, family, bold, align, sample, wrap=True):
     x, y, width, height, size = box
     control, line_feed = ("LONGTEXTFIXED", "true") if wrap else ("FIXEDFRAME", "false")
-    font = (f'<text:ptFontInfo><text:logFont name="Arial" width="0" italic="false" weight="{700 if bold else 400}" '
+    font = (f'<text:ptFontInfo><text:logFont name="{family}" width="0" italic="false" weight="{700 if bold else 400}" '
             f'charSet="0" pitchAndFamily="34"/><text:fontExt effect="NOEFFECT" underline="0" strikeout="0" '
             f'size="{size}pt" orgSize="28.8pt" textColor="#000000"/></text:ptFontInfo>')
     return (f'<text:text><pt:objectStyle x="{x}pt" y="{y}pt" width="{width}pt" height="{height}pt" backColor="#FFFFFF" '
@@ -62,8 +64,8 @@ def label(t):
             f'<style:backGround x="{area[0]}pt" y="{area[1]}pt" width="{area[2]:.1f}pt" '
             f'height="{area[3]:.1f}pt" brushStyle="NULL" brushId="0" color="#000000" '
             f'backColor="#FFFFFF"/><pt:objects>'
-            f'{text("destinataire", 0, t["address"], False, "LEFT", "Destinataire", wrap=False)}'
-            f'{text("reference", 1, t["reference"], True, "RIGHT", "Reference")}'
+            f'{text("destinataire", 0, t["address"], "Verdana", False, "LEFT", "Destinataire", wrap=False)}'
+            f'{text("reference", 1, t["reference"], "Arial", True, "RIGHT", "Reference")}'
             f'</pt:objects></style:sheet></pt:body></pt:document>')
 
 
