@@ -23,6 +23,8 @@ class ShippingLabelTemplates
 {
 	const TYPE = 'shippinglabel';
 	const DEFAULT_CONST = 'SHIPPINGLABEL_ADDON_LBX';
+	const BY_ROLL_CONST = 'SHIPPINGLABEL_BY_ROLL';
+	const ROLL_DEFAULTS_CONST = 'SHIPPINGLABEL_ROLL_DEFAULTS';	// JSON: name of the template by number of roll
 	const INITIAL = 'DK-22205';
 	const MAX_NAME_LENGTH = 50;	// Size of llx_document_model.nom
 	const NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9 ._-]*$/D';
@@ -169,6 +171,10 @@ class ShippingLabelTemplates
 	{
 		$this->checkExists($name);
 		$this->checkNotDefault($name);
+		$roll = $this->isByRoll() ? array_search($name, $this->getRollDefaults(), true) : false;
+		if ($roll !== false) {
+			throw new ShippingLabelException('ShippingLabelErrorIsRollDefault', array($this->getRolls()[$roll]['name']));
+		}
 		if (delDocumentModel($name, self::TYPE) < 0) {
 			throw new ShippingLabelException('ShippingLabelErrorSave');
 		}
@@ -182,12 +188,76 @@ class ShippingLabelTemplates
 	 */
 	public function setDefault($name)
 	{
-		global $conf;
-
 		$this->enable($name);
-		if (dolibarr_set_const($this->db, self::DEFAULT_CONST, $name, 'chaine', 0, '', $conf->entity) < 0) {
-			throw new ShippingLabelException('ShippingLabelErrorSave');
+		$this->saveConst(self::DEFAULT_CONST, $name);
+	}
+
+	/**
+	 * @return bool True if the template follows the roll in the printer
+	 */
+	public function isByRoll()
+	{
+		return (bool) getDolGlobalInt(self::BY_ROLL_CONST);
+	}
+
+	/**
+	 * @param bool $byRoll True to follow the roll in the printer. The default templates of the rolls are kept.
+	 * @return void
+	 */
+	public function setByRoll($byRoll)
+	{
+		$this->saveConst(self::BY_ROLL_CONST, $byRoll ? '1' : '0');
+	}
+
+	/**
+	 * @return array<int,array{name:string,templates:string[]}> Rolls of the enabled templates by number, as plain text
+	 */
+	public function getRolls()
+	{
+		global $langs;
+
+		$rolls = array();
+		foreach ($this->getAll() as $name => $template) {
+			if ($template['enabled'] && $template['file'] && $template['file']->format > 0) {
+				$id = ShippingLabelRoll::getId($template['file']->format);
+				$rolls[$id]['name'] = $rolls[$id]['name'] ?? $template['file']->getRollName($langs);
+				$rolls[$id]['templates'][] = (string) $name;
+			}
 		}
+		return $rolls;
+	}
+
+	/**
+	 * Ignores a template that has been disabled, or replaced by a file made for another roll, since it was chosen.
+	 *
+	 * @return array<int,string> Default template by number of roll
+	 */
+	public function getRollDefaults()
+	{
+		$saved = json_decode(getDolGlobalString(self::ROLL_DEFAULTS_CONST), true);
+		$defaults = array();
+		foreach ($saved ? $this->getRolls() : array() as $id => $roll) {
+			if (in_array($saved[$id] ?? '', $roll['templates'], true)) {
+				$defaults[$id] = $saved[$id];
+			}
+		}
+		return $defaults;
+	}
+
+	/**
+	 * @param array<int|string,mixed> $names Name of the template by number of roll, '' for none
+	 * @return void
+	 */
+	public function setRollDefaults($names)
+	{
+		$rolls = $this->getRolls();
+		$names = array_filter($names, static fn ($name) => $name !== '');
+		foreach ($names as $id => $name) {
+			if (!isset($rolls[$id]) || !in_array($name, $rolls[$id]['templates'], true)) {
+				throw new ShippingLabelException('ShippingLabelErrorRollDefault');
+			}
+		}
+		$this->saveConst(self::ROLL_DEFAULTS_CONST, json_encode((object) $names));
 	}
 
 	/**
@@ -265,6 +335,20 @@ class ShippingLabelTemplates
 		$this->checkNotDefault($name);
 		$this->disable($name);
 		$this->deleteUpload($name);
+	}
+
+	/**
+	 * @param string $name  Constant
+	 * @param string $value Value
+	 * @return void
+	 */
+	private function saveConst($name, $value)
+	{
+		global $conf;
+
+		if (dolibarr_set_const($this->db, $name, $value, 'chaine', 0, '', $conf->entity) < 0) {
+			throw new ShippingLabelException('ShippingLabelErrorSave');
+		}
 	}
 
 	/**

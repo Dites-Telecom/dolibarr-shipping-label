@@ -98,11 +98,11 @@ print $row($label('State', 'state_id'), '<select class="flat minwidth300" id="st
 print '</div>';
 print '<div id="shippinglabel-warning" class="warning" role="status" aria-live="polite" style="display: none"></div>';
 
-print '<br><div class="tagtable">'.shippinglabel_print_rows($db, $config).'</div>';
+print '<br><div class="tagtable">'.shippinglabel_print_rows($db, $config).'</div>'.shippinglabel_print_preview();
 print '<div id="shippinglabel-message" role="status" aria-live="polite" style="margin-top: 10px"></div>';
 print '<br><input type="submit" class="button" id="shippinglabel-submit" value="'.dol_escape_htmltag($config['messages']['Print']).'" disabled>';
 print '</form>';
-print shippinglabel_scripts(array('bpac_client.js', 'print_form.js', 'label_page.js'));
+print shippinglabel_scripts(array('rolls.js', 'bpac_client.js', 'print_form.js', 'label_page.js'));
 
 llxFooter();
 $db->close();

@@ -6,12 +6,12 @@
  * Stands in for the Brother b-PAC extension, in Node.js tests as well as in a browser console.
  *
  * Options: printers, online, mediaNames, media, fields, connect, openFails, printFails,
- * silent (method that never replies). "calls" records the methods received.
+ * rolls (number of the format in each printer, 259 if not given), silent (method that never replies). "calls" records the methods received.
  */
 function installFakeExtension(doc, options = {}) {
 	const state = {
 		printers: ['Brother QL-700'], online: true, mediaNames: ['62mm', '38mm x 90mm'], media: '62mm',
-		fields: ['destinataire', 'reference'], connect: true, openFails: false, printFails: false, silent: null,
+		fields: ['destinataire', 'reference'], connect: true, openFails: false, printFails: false, silent: null, rolls: {}, printer: '',
 		calls: [], requests: [], texts: {}, ...options,
 	};
 	const replies = {
@@ -19,7 +19,8 @@ function installFakeExtension(doc, options = {}) {
 		'IPrinter::GetInstalledPrinters': () => ({ ret: true, printers: state.printers }),
 		'IPrinter::IsPrinterOnline': () => ({ ret: state.online }),
 		'IDocument::Open': () => ({ ret: !state.openFails }),
-		'IDocument::SetPrinter': ({ name }) => ({ ret: state.printers.includes(name) }),
+		'IDocument::SetPrinter': ({ name }) => { state.printer = name; return { ret: state.printers.includes(name) }; },
+		'IPrinter::GetMediaId': () => ({ ret: true, id: state.rolls[state.printer] ?? 259 }),
 		'IDocument::GetMediaName': () => ({ ret: true, name: state.media }),
 		'IPrinter::GetSupportedMediaNames': () => ({ ret: true, mediaNames: state.mediaNames }),
 		'IDocument::GetObject': ({ name }) => ({ ret: state.fields.includes(name), p: state.fields.indexOf(name) + 10 }),

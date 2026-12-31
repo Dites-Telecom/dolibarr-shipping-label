@@ -17,11 +17,10 @@ jQuery(function ($) {
 		if (!$buttons.length) return;
 		$buttons.eq(0).button('option', 'disabled', !ready);
 		$buttons.eq(1).button('option', 'disabled', busy);
-	});
+	}, (template) => form.request(`${url}&template=${encodeURIComponent(template)}`));
 
 	async function print() {
-		const sent = await form.print((template) => form.request(`${url}&template=${encodeURIComponent(template)}`));
-		if (sent) $dialog.dialog('close');
+		if (await form.print()) $dialog.dialog('close');
 	}
 
 	$dialog.dialog({

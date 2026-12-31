@@ -21,7 +21,11 @@ jQuery(function ($) {
 	let prefills = 0; // Ignores the reply of a selection that has changed since
 	let prefillFailed = false;
 
-	const form = window.ShippingLabelPrintForm(config, ({ ready }) => $('#shippinglabel-submit').prop('disabled', !ready));
+	const form = window.ShippingLabelPrintForm(config, ({ ready }) => $('#shippinglabel-submit').prop('disabled', !ready), (template) => {
+		const body = new FormData($page[0]);
+		body.set('template', template);
+		return form.request(config.labelUrl, { method: 'POST', body });
+	});
 	const value = (name) => String($page[0].elements[name].value || '').trim().replace(/\s+/g, ' ');
 	const setValue = (name, text) => $($page[0].elements[name]).val(text);
 	const address = (params) => form.request(`${config.addressUrl}?${new URLSearchParams(params)}`);
@@ -112,21 +116,19 @@ jQuery(function ($) {
 		$('#civility_code').val(civility).trigger('change.select2');
 		if (Number(country) > 0) $country.val(country).trigger('change.select2');
 		showKind();
-		loadStates(state);
+		await loadStates(state);
+		form.preview();
 	}
 
 	$socid.on('change', () => prefill());
 	$contact.on('change', () => { if (Number($contact.val()) > 0) prefill($contact.val()); });
-	$country.on('change', () => loadStates());
+	$country.on('change', () => loadStates().then(form.preview));
 	$page.on('input change', showWarnings);
+	$page.on('change', '[name]:not([name^="shippinglabel_"])', form.preview);
 	$page.find('[name="kind"]').on('change', showKind);
 	$page.on('submit', (event) => {
 		event.preventDefault();
-		form.print((template) => {
-			const body = new FormData($page[0]);
-			body.set('template', template);
-			return form.request(config.labelUrl, { method: 'POST', body });
-		});
+		form.print();
 	});
 
 	showKind();

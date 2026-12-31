@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+require_once __DIR__.'/shippinglabelroll.class.php';
+
 /**
  * Error whose message is a translation key.
  */
@@ -48,6 +50,8 @@ class LbxFile
 	public $width = 0;
 	/** @var int Height of the label as it is read, in mm. 0 when the length follows the content. */
 	public $height = 0;
+	/** @var int Number of the format of its roll, see ShippingLabelRoll. 0 if the file does not tell. */
+	public $format = 0;
 
 	/**
 	 * Reads and checks a template.
@@ -79,6 +83,7 @@ class LbxFile
 			}
 		}
 
+		$this->format = (int) $paper->getAttribute('format');
 		$this->width = self::toMillimetres($paper->getAttribute('width'));
 		$this->height = $paper->getAttribute('autoLength') === 'true' ? 0 : self::toMillimetres($paper->getAttribute('height'));
 		if ($paper->getAttribute('orientation') === 'landscape' && $this->height) {
@@ -137,6 +142,16 @@ class LbxFile
 	private static function toMillimetres($points)
 	{
 		return (int) round((float) $points * 25.4 / 72);
+	}
+
+	/**
+	 * @param Translate $langs Translations
+	 * @return string Name of the roll as plain text, or the size of the label if the module does not know the roll
+	 */
+	public function getRollName($langs)
+	{
+		$name = ShippingLabelRoll::getName($this->format, $langs);
+		return $name !== '' ? $name : $this->getSize();
 	}
 
 	/**
