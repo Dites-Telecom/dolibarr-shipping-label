@@ -1,92 +1,94 @@
-# Étiquettes d'expédition pour Dolibarr
+# Shipping labels for Dolibarr
 
-Module Dolibarr édité par **Dites Telecom**. Il imprime des étiquettes d'expédition et d'adresse sur une imprimante Brother QL-700 branchée en USB au poste de l'utilisateur : depuis une expédition, un tiers, un contact, ou avec une adresse libre.
+**English** | [Français](README-fr.md)
 
-> **État : validé sur des imprimantes réelles.** Le module est testé sur un Dolibarr 24.0.4 avec une extension b-PAC simulée. Il a aussi été essayé sur un Dolibarr 24.0.0 avec b-PAC 3.4 : `DK-22205` imprimé sur une QL-720NW, `DK-11208` sur une QL-700.
+Dolibarr module published by **Dites Telecom**. It prints shipping and address labels on a Brother QL-700 label printer connected by USB to the user's computer: from a shipment, a third party, a contact, or with any address.
 
-## Fonctionnement
+> **Status: validated on real label printers.** The module is tested on Dolibarr 24.0.4 with a simulated b-PAC extension. It was also tried on Dolibarr 24.0.0 with b-PAC 3.4: `DK-22205` printed on a QL-720NW, `DK-11208` on a QL-700.
 
-L'impression part du navigateur, pas du serveur : elle fonctionne donc même si l'imprimante n'est pas accessible depuis le serveur Dolibarr.
+## How it works
 
-1. Sur une expédition validée, en cours ou clôturée, l'utilisateur clique sur « Imprimer l'étiquette ».
-2. Il choisit l'étiqueteuse, le modèle et le nombre d'exemplaires dans une fenêtre, puis clique sur « Imprimer ». « Aperçu de l'étiquette » montre d'abord le résultat, sans imprimer.
-3. Dolibarr fournit le nom et l'adresse du destinataire, ainsi que le numéro d'expédition.
-4. La page les transmet à l'extension de navigateur Brother b-PAC, qui remplit un modèle d'étiquette `.lbx` et l'imprime.
+Printing starts from the browser, not from the server, so it works even if the Dolibarr server cannot reach the label printer.
 
-### Rouleau chargé
+1. On a validated, in progress or closed shipment, the user clicks "Print label".
+2. They choose the label printer, the template and the number of copies in a dialog, then click "Print". "Label preview" shows the result first, without printing.
+3. Dolibarr provides the name and address of the recipient, and the shipment number.
+4. The page passes them to the Brother b-PAC browser extension, which fills in a `.lbx` label template and prints it.
 
-L'étiqueteuse ne peut pas imprimer un modèle prévu pour un autre rouleau que le sien. La fenêtre lit donc son rouleau à l'ouverture et à chaque changement d'étiqueteuse, puis l'affiche.
+### Loaded roll
 
-- Les modèles prévus pour un autre rouleau sont grisés, et « Imprimer » est désactivé si le modèle choisi en fait partie.
-- Sans rouleau détecté, l'impression est aussi désactivée. Allumez l'étiqueteuse ou chargez un rouleau, puis cliquez sur l'icône à côté du rouleau pour le relire. Avec une étiqueteuse réseau éteinte, la lecture prend environ 4 secondes.
-- Un rouleau que le module ne connaît pas, par exemple le ruban bicolore des QL-800, ne bloque rien.
+The label printer cannot print a template made for another roll than its own. The dialog therefore reads its roll when it opens and each time the label printer changes, then shows it.
 
-### Imprimer l'adresse d'un tiers ou d'un contact
+- Templates made for another roll are greyed out, and "Print" is disabled if the chosen template is one of them.
+- If no roll is found, printing is disabled too. Turn the label printer on or load a roll, then click the icon next to the roll to read it again. With a network label printer that is off, reading takes about 4 seconds.
+- A roll that the module does not know, such as the two-colour tape of the QL-800 series, blocks nothing.
 
-Une icône d'imprimante précède l'adresse, sur ordinateur, à trois endroits : la fiche d'un tiers, la fiche d'un contact et chaque ligne de la liste des contacts d'un tiers (colonne « Adresse »). Elle ouvre la même fenêtre que l'expédition.
+### Print the address of a third party or a contact
 
-- L'étiquette porte le nom et l'adresse enregistrés sur la fiche, sans référence. Pour un contact, le nom de son tiers est imprimé au-dessus. Pour corriger l'adresse avant d'imprimer, utilisez la page ci-dessous.
-- L'icône n'apparaît que si la fiche contient une rue ou une ville.
-- Il faut être un utilisateur interne et pouvoir consulter la fiche : droit de lire les tiers pour un tiers, droit de lire les contacts pour un contact. Un utilisateur limité à ses propres tiers n'imprime que ceux-là. Le droit de lire les expéditions n'est pas nécessaire.
+On a computer, a printer icon precedes the address in three places: the card of a third party, the card of a contact, and each line of the contact list of a third party ("Address" column). It opens the same dialog as the shipment.
 
-### Imprimer une adresse libre
+- The label holds the name and address saved on the record, without a reference. For a contact, the name of its third party is printed above. To correct the address before printing, use the page below.
+- The icon only appears if the record has a street or a town.
+- The user must be internal and able to read the record: permission to read third parties for a third party, permission to read contacts for a contact. A user limited to their own third parties can only print those. The permission to read shipments is not needed.
 
-**Outils > Imprimer des étiquettes** ouvre un formulaire, accessible à tous les utilisateurs internes. Le module n'enregistre pas l'adresse saisie et ne l'écrit dans aucun journal. En revanche, les suggestions de Dolibarr envoient le code postal ou la ville dans une URL pendant la saisie : le serveur web peut en garder la trace dans son journal d'accès.
+### Print any address
 
-| Particulier | Professionnel |
+**Tools > Print labels** opens a form available to all internal users. The module does not save the address typed in and writes it to no log. However, the suggestions of Dolibarr send the postal code or the town in a URL while typing: the web server may keep a trace of it in its access log.
+
+| Individual | Company |
 |---|---|
-| Titre de civilité, prénom, nom | Raison sociale |
-| Appartement, étage | Destinataire ou service |
-| Bâtiment, résidence | Bâtiment, résidence |
-| Numéro et voie | Numéro et voie |
-| Lieu-dit, boîte postale | Lieu-dit, boîte postale |
-| Code postal, ville | Code postal, ville |
-| Pays | Pays |
+| Title, first name, last name | Company name |
+| Apartment, floor | Recipient or department |
+| Building, residence | Building, residence |
+| Number and street | Number and street |
+| Locality, PO box | Locality, PO box |
+| Postal code, town | Postal code, town |
+| Country | Country |
 
-- **Champs obligatoires :** le nom ou la raison sociale, la voie (ou le lieu-dit ou la boîte postale), la ville, et le code postal en France et outre-mer.
-- **Département ou État :** demandé seulement pour les pays dont l'adresse le comporte, comme les États-Unis ou l'Italie.
-- **Partir d'un tiers :** le choix d'un tiers, puis d'un de ses contacts, remplit le formulaire. Tout reste modifiable et la fiche n'est pas changée. Un nouveau choix remplace toute la saisie. Seuls les tiers et les contacts que l'utilisateur peut consulter sont proposés.
-- **Lignes de l'adresse reprise :** la première ligne commençant par un chiffre devient la voie ; sans chiffre, c'est la dernière. Contrôlez la répartition avant d'imprimer.
-- **Longueur :** un avertissement signale les lignes de plus de 38 caractères, sans empêcher l'impression.
+- **Required fields:** the last name or company name, the street (or the locality or PO box), the town, and the postal code in France and its overseas territories.
+- **State or province:** only asked for countries whose addresses include it, such as the United States or Italy.
+- **Start from a third party:** choosing a third party, then one of its contacts, fills in the form. Everything can still be changed, and the record is not modified. A new choice replaces everything typed in. Only the third parties and contacts that the user can read are offered.
+- **Lines of the address taken over:** the first line starting with a digit becomes the street; if there is none, it is the last line. Check how the lines were split before printing.
+- **Length:** a warning reports lines longer than 38 characters, without preventing printing.
 
-## Prérequis
+## Requirements
 
-| Où | Quoi |
+| Where | What |
 |---|---|
-| Serveur | Dolibarr 24.0 ou supérieur, en HTTPS, avec PHP 8.1 ou supérieur et ses extensions `zip` et `dom` |
-| Poste d'impression | Windows, pilote de la QL-700, [composant client b-PAC 32 bits](https://support.brother.com/g/s/es/dev/en/bpac/download/index.html) |
-| Navigateur | Extension Brother b-PAC (Edge, Chrome ou Firefox) |
+| Server | Dolibarr 24.0 or later, over HTTPS, with PHP 8.1 or later and its `zip` and `dom` extensions |
+| Printing computer | Windows, QL-700 driver, [32-bit b-PAC client component](https://support.brother.com/g/s/es/dev/en/bpac/download/index.html) |
+| Browser | Brother b-PAC extension (Edge, Chrome or Firefox) |
 
 ## Installation
 
-1. Téléchargez `module_shippinglabel-X.Y.Z.zip` depuis la [dernière release](https://github.com/Dites-Telecom/dolibarr-shipping-label/releases/latest). Ne le renommez pas : Dolibarr contrôle son nom.
-2. Dans Dolibarr, ouvrez **Configuration > Modules/Applications**, puis l'onglet « Déployer/Installer un module externe », et déposez-y le ZIP.
-3. Dans la liste des modules, cherchez « Étiquettes d'expédition » et activez le module. Il active aussi le module Expéditions si besoin.
-4. Cliquez sur l'icône de réglage du module pour ouvrir son panneau d'administration.
+1. Download `module_shippinglabel-X.Y.Z.zip` from the [latest release](https://github.com/Dites-Telecom/dolibarr-shipping-label/releases/latest). Do not rename it: Dolibarr checks its name.
+2. In Dolibarr, open **Setup > Modules/Applications**, then the "Deploy/install external app/module" tab, and upload the ZIP there.
+3. In the module list, look for "Shipping labels" and enable the module. It also enables the Shipments module if needed.
+4. Click the settings icon of the module to open its setup page.
 
-Si l'onglet indique que l'installation est impossible, il en donne la raison : dossier `htdocs/custom` non accessible en écriture, ou fichier `installmodules.lock` présent dans le répertoire de documents de Dolibarr. Vous pouvez aussi décompresser le ZIP dans `htdocs/custom` sur le serveur. Le fichier `htdocs/custom/shippinglabel/core/modules/modShippingLabel.class.php` doit alors exister.
+If the tab says that installation is impossible, it gives the reason: the `htdocs/custom` directory is not writable, or there is an `installmodules.lock` file in the documents directory of Dolibarr. You can also unzip the archive into `htdocs/custom` on the server. The file `htdocs/custom/shippinglabel/core/modules/modShippingLabel.class.php` must then exist.
 
-### Mise à jour
+### Updating
 
-Déposez le ZIP de la nouvelle version au même endroit, puis désactivez et réactivez le module. Les réglages et les modèles déposés ou modifiés sont conservés. Sans cette réactivation, l'icône des adresses et l'entrée du menu Outils n'apparaissent pas après le passage à la version 1.1.
+Upload the ZIP of the new version in the same place, then disable and enable the module again. Settings and uploaded or modified templates are kept. Without this step, the address icon and the entry of the Tools menu do not appear after updating to version 1.1.
 
-Pour savoir si une nouvelle version existe, cliquez sur l'icône « Vérifier les mises à jour des modules externes » dans la liste des modules. Dolibarr ne le fait pas de lui-même, et ne contrôle que les modules actifs. Son serveur lit alors le numéro de la dernière version sur GitHub, qui voit son adresse IP ; aucune autre donnée n'est transmise. Sans accès à Internet, Dolibarr peut répondre qu'aucune mise à jour n'a été trouvée.
+To find out whether a new version exists, click the "Check for external modules updates" icon in the module list. Dolibarr does not do it by itself, and only checks enabled modules. Its server then reads the latest version number on GitHub, which sees its IP address; no other data is sent. Without Internet access, Dolibarr may answer that no update was found.
 
-Les versions 1.1.0 et antérieures ne signalent pas les mises à jour : installez une première fois la nouvelle version à la main.
+Versions 1.1.0 and earlier do not report updates: install the new version by hand once.
 
-### Accès aux modèles
+### Access to the templates
 
-b-PAC télécharge les modèles à une adresse comme `…/custom/shippinglabel/public/template.php/1/DK-22205.lbx`, sans connexion à Dolibarr. Toute personne qui connaît ou devine cette adresse peut donc lire un modèle, même inactif. Les modèles livrés ne contiennent aucune donnée de client. Dans les vôtres, ne laissez ni vraie adresse ni information confidentielle, y compris dans les textes d'exemple. Apache accepte cette forme d'adresse par défaut. Avec nginx, le bloc PHP doit gérer `PATH_INFO`, avec `fastcgi_split_path_info`.
+b-PAC downloads the templates from an address such as `…/custom/shippinglabel/public/template.php/1/DK-22205.lbx`, without logging in to Dolibarr. Anyone who knows or guesses this address can therefore read a template, even a disabled one. The shipped templates hold no customer data. In yours, leave no real address and nothing confidential, sample texts included. Apache accepts this form of address by default. With nginx, the PHP block must handle `PATH_INFO`, with `fastcgi_split_path_info`.
 
-Pour le vérifier, lancez cette commande depuis un poste d'impression, avec l'adresse de votre Dolibarr. Elle doit afficher `200` :
+To check it, run this command from a printing computer, with the address of your Dolibarr. It must print `200`:
 
 ```shell
 curl.exe -s -o NUL -w "%{http_code}" https://dolibarr.example.com/custom/shippinglabel/public/template.php/1/DK-22205.lbx
 ```
 
-Un essai dans le navigateur ne suffit pas : il peut répondre lui-même à une authentification SSO, même en navigation privée, alors que b-PAC ne le peut pas.
+Trying in the browser is not enough: it can answer an SSO authentication by itself, even in private browsing, whereas b-PAC cannot.
 
-**Avec une authentification SSO devant Dolibarr**, sur le serveur web ou sur un proxy, excluez-en le chemin `/custom/shippinglabel/public/template.php` et tout ce qui le suit. b-PAC télécharge les modèles lui-même, sans passer par le navigateur : il n'a ni sa session ni son authentification. Avec Apache et un SSO Kerberos ou OpenID Connect, ajoutez ce bloc après celui qui active le SSO :
+**With SSO authentication in front of Dolibarr**, on the web server or on a proxy, exclude the path `/custom/shippinglabel/public/template.php` and everything that follows it. b-PAC downloads the templates itself, without going through the browser: it has neither its session nor its authentication. With Apache and Kerberos or OpenID Connect SSO, add this block after the one that enables SSO:
 
 ```apache
 <Location "/custom/shippinglabel/public/template.php">
@@ -95,127 +97,127 @@ Un essai dans le navigateur ne suffit pas : il peut répondre lui-même à une a
 </Location>
 ```
 
-Adaptez le chemin si Dolibarr est dans un sous-dossier. N'excluez rien d'autre : le reste du module doit garder le SSO. Pour limiter l'accès à vos postes, remplacez `Require all granted` par `Require ip` suivi de leurs adresses.
+Adapt the path if Dolibarr is in a subdirectory. Exclude nothing else: the rest of the module must stay behind SSO. To limit access to your computers, replace `Require all granted` with `Require ip` followed by their addresses.
 
-## Préparer un poste d'impression
+## Preparing a printing computer
 
-1. Branchez la QL-700, installez son pilote, et vérifiez qu'elle apparaît dans les imprimantes de Windows. Si le voyant « Editor Lite » est allumé, éteignez-le en maintenant son bouton appuyé.
-2. Installez le composant client b-PAC **32 bits**, même sur un Windows 64 bits.
-3. Installez l'extension Brother b-PAC dans le navigateur, puis rechargez Dolibarr.
-4. Un administrateur peut ouvrir le panneau du module sur ce poste et cliquer sur « Vérifier sans imprimer ». Chaque étape doit être cochée. Le modèle contrôlé est celui que la fenêtre d'impression proposerait, et son rouleau doit être dans l'étiqueteuse.
+1. Connect the QL-700, install its driver, and check that it appears among the Windows printers. If the "Editor Lite" light is on, turn it off by holding down its button.
+2. Install the **32-bit** b-PAC client component, even on 64-bit Windows.
+3. Install the Brother b-PAC extension in the browser, then reload Dolibarr.
+4. An administrator can open the setup page of the module on this computer and click "Check without printing". Every step must be ticked. The template checked is the one the print dialog would select, and its roll must be in the label printer.
 
-Donnez le même nom Windows à l'étiqueteuse sur tous les postes : elle sera ainsi présélectionnée partout.
+Give the label printer the same Windows name on every computer, so that it is selected everywhere.
 
-## Panneau d'administration
+## Setup page
 
-| Réglage | Effet |
+| Setting | Effect |
 |---|---|
-| Étiqueteuse par défaut | Nom Windows de l'étiqueteuse présélectionnée. Les étiqueteuses détectées sont proposées ; un autre nom peut être saisi. |
-| État | Un modèle actif est proposé au moment d'imprimer. |
-| Défaut | Modèle présélectionné. Le choisir l'active. |
-| Choisir le modèle selon le rouleau chargé | Désactivé au départ. Le modèle présélectionné devient celui du rouleau que contient l'étiqueteuse choisie, et non plus le modèle « Défaut ». Chaque rouleau reçoit son modèle par défaut. Si un seul modèle actif convient, il est pris automatiquement ; si plusieurs conviennent sans défaut choisi, l'utilisateur choisit. |
-| Déposer un modèle (.lbx) | Ajoute un modèle, ou remplace celui du même nom après confirmation. |
-| Nombre d'exemplaires (1 à 10) | Nombre d'étiquettes proposé à chaque impression, modifiable au moment d'imprimer. L'impression de test n'en sort qu'une. |
-| Coupe automatique | Coupe le rouleau après chaque étiquette. |
+| Default label printer | Windows name of the label printer selected at first. The label printers found are suggested; another name can be typed. |
+| Status | An enabled template is offered when printing. |
+| Default | Template selected at first. Choosing it enables it. |
+| Choose the template by the loaded roll | Off at first. The template selected at first becomes the one of the roll in the chosen label printer, instead of the "Default" template. Each roll gets its own default template. If a single enabled template fits, it is taken automatically; if several fit and no default is chosen, the user chooses. |
+| Upload a template (.lbx) | Adds a template, or replaces the one with the same name after confirmation. |
+| Number of copies (1 to 10) | Number of labels suggested for each print, which can be changed when printing. The test print only makes one. |
+| Automatic cut | Cuts the roll after each label. |
 
-L'icône « Aperçu » affiche l'étiquette sans l'imprimer. L'icône « Test » **imprime** une étiquette avec une adresse d'exemple. La colonne « Fichier » permet de télécharger un modèle, de supprimer un modèle déposé ou de rétablir un modèle livré.
+The "Preview" icon shows the label without printing it. The "Test" icon **prints** a label with a sample address. In the "File" column, you can download a template, delete an uploaded template or restore a shipped one.
 
-La détection, l'aperçu, le test et la vérification demandent b-PAC sur le poste. Les réglages s'enregistrent sans lui.
+Detection, preview, test and check need b-PAC on the computer. Settings can be saved without it.
 
-## Modèles d'étiquette
+## Label templates
 
-| Modèle livré | Étiquette | État initial |
+| Shipped template | Label | Initial status |
 |---|---|---|
-| `DK-22205` | Rouleau continu de 62 mm, étiquette de 100 × 62 mm en paysage | Actif, par défaut |
-| `DK-11208` | Étiquettes prédécoupées de 38 × 90 mm | Inactif |
+| `DK-22205` | 62 mm continuous roll, 100 × 62 mm label in landscape | Enabled, default |
+| `DK-11208` | 38 × 90 mm die-cut labels | Disabled |
 
-**Modifier un modèle livré :** téléchargez-le depuis le panneau, modifiez-le dans P-touch Editor, enregistrez-le au format `.lbx` sous le même nom, puis redéposez-le et confirmez le remplacement. « Rétablir le modèle d'origine » annule vos modifications. Un modèle livré que vous avez modifié garde son format lors d'une mise à jour du module : rétablissez l'original pour obtenir le nouveau, par exemple `DK-22205` passé de 62 × 29 mm à 100 × 62 mm.
+**Change a shipped template:** download it from the setup page, edit it in P-touch Editor, save it as `.lbx` under the same name, then upload it again and confirm the replacement. "Restore the original template" undoes your changes. A shipped template that you modified keeps its format when the module is updated: restore the original to get the new one, for example `DK-22205`, which went from 62 × 29 mm to 100 × 62 mm.
 
-**Créer un modèle :** le plus simple est de partir d'une copie de `DK-22205`, dont le champ `destinataire` est déjà réglé, et de l'enregistrer sous un autre nom. Sinon :
+**Create a template:** the easiest way is to start from a copy of `DK-22205`, whose `destinataire` field is already set up, and save it under another name. Otherwise:
 
-1. Dans P-touch Editor, choisissez l'étiqueteuse et le rouleau.
-2. Ajoutez deux objets texte. Dans leurs propriétés, nommez-les exactement `destinataire` et `reference`.
-3. Dans les propriétés de texte de `destinataire`, choisissez « Taille de cadre fixe » et la réduction automatique du texte, puis agrandissez le cadre pour sept lignes, sur toute la largeur de l'étiquette. Avec « Taille libre », les lignes longues sont coupées à l'impression, sans message.
-4. Enregistrez au format `.lbx`. Le nom du fichier, de 50 caractères au plus et sans accent, devient celui du modèle.
-5. Déposez le fichier dans le panneau, contrôlez l'aperçu, puis activez le modèle.
-6. Imprimez une adresse de sept lignes, dont une de 38 caractères, et vérifiez qu'elle est entière : l'adresse d'exemple de l'aperçu est trop courte pour le montrer.
+1. In P-touch Editor, choose the label printer and the roll.
+2. Add two text objects. In their properties, name them exactly `destinataire` (recipient) and `reference`.
+3. In the text properties of `destinataire`, choose the fixed frame size and the automatic reduction of the text, then enlarge the frame to hold seven lines, over the full width of the label. With the free size, long lines are cut off when printing, without any message.
+4. Save as `.lbx`. The name of the file, at most 50 characters long and without accents, becomes the name of the template.
+5. Upload the file on the setup page, check the preview, then enable the template.
+6. Print an address of seven lines, one of them 38 characters long, and check that it is complete: the sample address of the preview is too short to show it.
 
-## Écriture de l'adresse
+## How the address is written
 
-L'adresse est imprimée selon les [règles de La Poste](https://aide.laposte.fr/kb/guide/fr/comment-saisir-correctement-une-destination-CqmMXgvqbs). Les fiches de Dolibarr ne sont pas modifiées.
+The address is printed according to the [rules of La Poste](https://aide.laposte.fr/kb/guide/fr/comment-saisir-correctement-une-destination-CqmMXgvqbs), the French postal service (page in French). The records of Dolibarr are not modified.
 
-| Élément | France et outre-mer | Autres pays |
+| Element | France and overseas territories | Other countries |
 |---|---|---|
-| Noms (société, contact, service) | Inchangés | Inchangés |
-| Adresse | Majuscules, sans accents ni ponctuation | Inchangée |
-| Ville | Majuscules, sans accents ni ponctuation | Majuscules |
-| Pays, s'il diffère de celui de votre société | Majuscules | Majuscules |
+| Names (company, contact, department) | Unchanged | Unchanged |
+| Address | Capitals, without accents or punctuation | Unchanged |
+| Town | Capitals, without accents or punctuation | Capitals |
+| Country, if different from that of your company | Capitals | Capitals |
 
-Les apostrophes, les tirets, les barres obliques et le signe « & » sont conservés. La Poste admet 6 lignes en France, 7 à l'étranger, et 38 caractères par ligne : au-delà, l'adresse est imprimée en entier. Seule la page « Imprimer des étiquettes » avertit d'une ligne trop longue.
+Apostrophes, hyphens, slashes and the "&" sign are kept. La Poste allows 6 lines in France, 7 abroad, and 38 characters per line: beyond that, the address is printed in full. Only the "Print labels" page warns about a line that is too long.
 
-## Messages d'erreur
+## Error messages
 
-`%s` est remplacé par un nom ou une valeur.
+`%s` is replaced with a name or a value.
 
-Sur le poste d'impression :
+On the printing computer:
 
-| Message | Que faire |
+| Message | What to do |
 |---|---|
-| L'extension Brother b-PAC n'est pas détectée. Installez-la dans ce navigateur, puis rechargez la page. | Installez l'extension b-PAC et rechargez. |
-| L'extension ne peut pas joindre b-PAC. Installez le composant client b-PAC 32 bits sur ce poste. | Installez le composant client 32 bits. |
-| b-PAC n'a pas répondu dans les 15 secondes. Vérifiez l'étiqueteuse avant de recommencer. | Regardez si l'étiquette est sortie avant de recommencer. |
-| L'étiqueteuse « %s » n'est pas installée sur ce poste. Choisissez-en une autre. | Choisissez une étiqueteuse installée. |
-| L'étiqueteuse « %s » est hors ligne. Vérifiez son alimentation et son câble. | Vérifiez l'alimentation et le câble. |
-| b-PAC ne peut pas ouvrir le modèle « %s ». Vérifiez que ce poste accède à Dolibarr. | Vérifiez l'adresse du modèle et son exclusion d'un éventuel SSO, voir « Accès aux modèles ». |
-| L'étiqueteuse ne reconnaît pas le rouleau du modèle « %s » (%s). Choisissez un autre modèle. | Choisissez un modèle prévu pour cette étiqueteuse. |
-| Le modèle « %s » n'a pas de champ « %s ». Prévenez votre administrateur. | Corrigez le modèle dans P-touch Editor. |
-| Le modèle « %s » n'accepte pas le texte du champ « %s ». Prévenez votre administrateur. | L'objet nommé doit être un texte. |
-| L'étiqueteuse a refusé l'impression. Vérifiez le rouleau et le capot, puis recommencez. | Vérifiez le rouleau et le capot. |
-| L'aperçu du modèle « %s » a échoué. | Contrôlez le modèle dans P-touch Editor. |
-| Aucun rouleau détecté dans « %s ». Vérifiez qu'elle est allumée, qu'elle contient un rouleau et que le capot est fermé, puis relisez le rouleau. | Corrigez, puis cliquez sur l'icône à côté du rouleau. |
-| Le modèle « %s » demande le rouleau %s, mais l'étiqueteuse contient le rouleau %s. Choisissez un autre modèle ou changez le rouleau. | Choisissez un modèle non grisé, une autre étiqueteuse, ou changez le rouleau puis relisez-le. |
-| Aucun modèle actif n'est prévu pour le rouleau %s. Changez le rouleau ou prévenez votre administrateur. | Changez le rouleau, ou activez un modèle prévu pour lui. |
-| Une erreur inattendue est survenue. Rechargez la page et recommencez. | Rechargez la page. |
-| Dolibarr n'a pas renvoyé l'adresse. Rechargez la page et recommencez. | Rechargez la page ; la session a pu expirer. |
-| Aucune étiqueteuse Brother compatible n'est installée sur ce poste. | Installez le pilote de l'étiqueteuse. |
-| L'étiqueteuse attendue, « %s », n'est pas installée sur ce poste. Choisissez-en une. | Choisissez-en une dans la liste. |
-| La ligne « %s » dépasse les 38 caractères admis par La Poste. | Abrégez la ligne si possible ; l'impression reste permise. |
-| Dolibarr n'a pas renvoyé les données de cette fiche. Recommencez ou saisissez l'adresse. | Choisissez de nouveau le tiers ; la session a pu expirer. |
+| The Brother b-PAC extension was not found. Install it in this browser, then reload the page. | Install the b-PAC extension and reload. |
+| The extension cannot reach b-PAC. Install the 32-bit b-PAC client component on this computer. | Install the 32-bit client component. |
+| b-PAC did not answer within 15 seconds. Check the label printer before trying again. | See whether the label came out before trying again. |
+| Label printer "%s" is not installed on this computer. Choose another one. | Choose an installed label printer. |
+| Label printer "%s" is offline. Check its power supply and cable. | Check the power supply and the cable. |
+| b-PAC cannot open template "%s". Check that this computer can reach Dolibarr. | Check the address of the template and its exclusion from any SSO, see "Access to the templates". |
+| The label printer does not support the roll of template "%s" (%s). Choose another template. | Choose a template made for this label printer. |
+| Template "%s" has no field "%s". Contact your administrator. | Correct the template in P-touch Editor. |
+| Template "%s" does not accept the text of field "%s". Contact your administrator. | The named object must be a text. |
+| The label printer refused to print. Check the roll and the cover, then try again. | Check the roll and the cover. |
+| The preview of template "%s" failed. | Check the template in P-touch Editor. |
+| No roll found in "%s". Check that it is on, that it holds a roll and that the cover is closed, then read the roll again. | Correct the cause, then click the icon next to the roll. |
+| Template "%s" needs roll %s, but the label printer holds roll %s. Choose another template or change the roll. | Choose a template that is not greyed out, another label printer, or change the roll then read it again. |
+| No enabled template is made for roll %s. Change the roll or contact your administrator. | Change the roll, or enable a template made for it. |
+| An unexpected error occurred. Reload the page and try again. | Reload the page. |
+| Dolibarr did not return the address. Reload the page and try again. | Reload the page; the session may have expired. |
+| No compatible Brother label printer is installed on this computer. | Install the driver of the label printer. |
+| The expected label printer, "%s", is not installed on this computer. Choose one. | Choose one from the list. |
+| Line "%s" is longer than the 38 characters allowed by La Poste. | Shorten the line if possible; printing is still allowed. |
+| Dolibarr did not return the data of this record. Try again or type the address. | Choose the third party again; the session may have expired. |
 
-Dans Dolibarr :
+In Dolibarr:
 
-| Message | Que faire |
+| Message | What to do |
 |---|---|
-| Vous n'avez pas accès à cette expédition. | Demandez le droit de lire les expéditions. |
-| Vous n'avez pas accès à cette fiche. | Demandez le droit de lire ce tiers ou ses contacts. |
-| L'adresse de cette fiche n'a ni rue ni ville. Complétez-la avant d'imprimer. | Complétez l'adresse du tiers ou du contact. |
-| Complétez le champ « %s ». | Remplissez le champ cité de l'adresse libre. |
-| La demande n'est pas valide. Rechargez la page et recommencez. | Rechargez la page. |
-| L'étiquette ne peut être imprimée que pour une expédition validée, en cours ou clôturée. Rechargez la page. | Validez l'expédition. |
-| Ce modèle d'étiquette n'est plus actif. Rechargez la page pour en choisir un autre. | Rechargez la page. |
-| L'adresse de livraison n'a ni rue ni ville. Complétez-la avant d'imprimer. | Corrigez le contact de livraison ou le tiers. |
-| Le module nécessite les extensions PHP zip et dom. | Installez-les sur le serveur. |
-| L'enregistrement a échoué. Consultez les journaux de Dolibarr. | Lisez les journaux de Dolibarr. |
-| Indiquez le nom de l'étiqueteuse. | Saisissez un nom. |
-| Le nombre d'exemplaires doit être compris entre 1 et 10. | Corrigez la valeur. |
-| Aucun fichier reçu, ou fichier trop volumineux pour le serveur. | Choisissez un fichier, ou augmentez la limite d'envoi de PHP. |
-| L'antivirus de Dolibarr a refusé ce fichier, ou n'a pas pu l'analyser. Consultez les journaux de Dolibarr. | Vérifiez le fichier, puis la configuration de l'antivirus dans les réglages de sécurité de Dolibarr. |
-| Le modèle est trop volumineux (%s Mo au maximum). | Allégez les images du modèle. |
-| Ce fichier n'est pas un modèle P-touch (.lbx) lisible. | Enregistrez-le au format `.lbx` dans P-touch Editor. |
-| Le champ « %s » manque dans le modèle. | Nommez l'objet texte dans P-touch Editor. |
-| Le nom du fichier dépasse %s caractères, sans compter l'extension. | Renommez le fichier. |
-| Le nom du fichier ne peut contenir que des lettres sans accent, des chiffres, des espaces, des points, des tirets et des soulignés. | Renommez le fichier. |
-| Le modèle %s existe déjà. Confirmez son remplacement. | Confirmez, ou renommez le fichier. |
-| Ce modèle n'existe pas. | Rechargez la page. |
-| Ce modèle est celui par défaut. Choisissez-en d'abord un autre par défaut. | Changez d'abord le modèle par défaut. |
-| Ce modèle est celui par défaut du rouleau %s. Choisissez-en d'abord un autre pour ce rouleau. | Changez d'abord le modèle par défaut de ce rouleau. |
-| Un des modèles choisis n'est plus actif ou n'est pas prévu pour ce rouleau. Rechargez la page et recommencez. | Rechargez la page. |
-| Un modèle livré avec le module ne peut pas être supprimé. | Désactivez-le. |
-| Ce modèle est déjà dans sa version d'origine. | Rien à faire. |
+| You do not have access to this shipment. | Ask for the permission to read shipments. |
+| You do not have access to this record. | Ask for the permission to read this third party or its contacts. |
+| The address of this record has neither street nor town. Complete it before printing. | Complete the address of the third party or contact. |
+| Fill in the field "%s". | Fill in the field of the address that the message names. |
+| The request is not valid. Reload the page and try again. | Reload the page. |
+| A label can only be printed for a validated, in progress or closed shipment. Reload the page. | Validate the shipment. |
+| This label template is no longer enabled. Reload the page to choose another one. | Reload the page. |
+| The delivery address has neither street nor town. Complete it before printing. | Correct the delivery contact or the third party. |
+| The module needs the PHP extensions zip and dom. | Install them on the server. |
+| Saving failed. See the Dolibarr logs. | Read the logs of Dolibarr. |
+| Enter the name of the label printer. | Enter a name. |
+| The number of copies must be between 1 and 10. | Correct the value. |
+| No file received, or file too large for the server. | Choose a file, or raise the upload limit of PHP. |
+| Dolibarr's antivirus refused this file, or could not scan it. See the Dolibarr logs. | Check the file, then the antivirus configuration in the security settings of Dolibarr. |
+| The template is too large (%s MB at most). | Make the images of the template lighter. |
+| This file is not a readable P-touch template (.lbx). | Save it as `.lbx` in P-touch Editor. |
+| The field "%s" is missing from the template. | Name the text object in P-touch Editor. |
+| The file name is longer than %s characters, extension excluded. | Rename the file. |
+| The file name may only hold unaccented letters, digits, spaces, dots, dashes and underscores. | Rename the file. |
+| Template %s already exists. Confirm its replacement. | Confirm, or rename the file. |
+| This template does not exist. | Reload the page. |
+| This is the default template. Choose another default template first. | Change the default template first. |
+| This is the default template of roll %s. Choose another one for this roll first. | Change the default template of this roll first. |
+| One of the chosen templates is no longer enabled or is not made for this roll. Reload the page and try again. | Reload the page. |
+| A template shipped with the module cannot be deleted. | Disable it. |
+| This template is already in its original version. | Nothing to do. |
 
-## Développement
+## Development
 
-Il faut Docker et Node.js 24. Lancez ces commandes depuis Git Bash ou un terminal Linux. Le Dolibarr de test n'est accessible que depuis ce poste, et ses données disparaissent à l'arrêt.
+You need Docker and Node.js 24. Run these commands from Git Bash or a Linux terminal. The test Dolibarr can only be reached from this computer, and its data disappears when it is taken down.
 
 ```shell
 docker run --rm -v "/$PWD:/app" composer:2 install --ignore-platform-reqs
@@ -225,42 +227,44 @@ node --test test/js/*.test.js
 docker compose -f dev/docker-compose.yml down
 ```
 
-Le premier démarrage prend une à deux minutes. Les tests PHP activent et désactivent le module : ne les lancez pas pendant un essai à la main. La variable `DOLIBARR_VERSION` choisit une autre version de Dolibarr, si son image contient PHP 8.3 ou supérieur. `python dev/build_templates.py` régénère les deux modèles livrés.
+The first start takes one to two minutes. The PHP tests enable and disable the module: do not run them while testing by hand. The `DOLIBARR_VERSION` variable selects another version of Dolibarr, if its image contains PHP 8.3 or later. `python dev/build_templates.py` generates the two shipped templates again.
 
-### Publier une version
+The README exists in English (`README.md`) and in French (`README-fr.md`), which Dolibarr shows to its French-speaking users. Change both together: a test checks that each one explains every error message in its language.
 
-Seul le workflow GitHub « Release » modifie la version du module : ne la changez pas à la main.
+### Publishing a version
 
-1. Sur GitHub, ouvrez **Actions > Release > Run workflow**.
-2. Gardez la branche `main` et saisissez la version, au format `X.Y.Z` de [SemVer](https://semver.org/lang/fr/), par exemple `1.2.0`. Elle doit être supérieure à la précédente. Les préversions comme `1.2.0-rc.1` ne sont pas acceptées, car Dolibarr refuse leur ZIP.
+Only the "Release" GitHub workflow changes the version of the module: do not change it by hand.
 
-| Étape | En cas d'échec |
+1. On GitHub, open **Actions > Release > Run workflow**.
+2. Keep the `main` branch and enter the version, in the `X.Y.Z` format of [SemVer](https://semver.org/), for example `1.2.0`. It must be higher than the previous one. Pre-releases such as `1.2.0-rc.1` are not accepted, because Dolibarr refuses their ZIP.
+
+| Step | If it fails |
 |---|---|
-| Check the version | Rien n'est publié. Corrigez la version ou la branche, puis relancez le workflow. |
-| Run the tests | Rien n'est publié. Corrigez `main`, puis relancez le workflow. |
-| Build the ZIP and push the tag | Rien n'est publié. Si `main` a changé entre-temps, relancez le workflow. |
-| Publish the release | Le tag est déjà publié. Ouvrez l'exécution et cliquez sur **Re-run failed jobs**, sans relancer tout le workflow. |
+| Check the version | Nothing is published. Correct the version or the branch, then run the workflow again. |
+| Run the tests | Nothing is published. Fix `main`, then run the workflow again. |
+| Build the ZIP and push the tag | Nothing is published. If `main` changed in the meantime, run the workflow again. |
+| Publish the release | The tag is already published. Open the run and click **Re-run failed jobs**, without running the whole workflow again. |
 
-Une version publiée ne se modifie pas : pour corriger une erreur, publiez une version supérieure.
+A published version cannot be changed: to fix a mistake, publish a higher version.
 
-Pour essayer la fabrication du ZIP sans rien publier, lancez `node dev/release.js build 1.2.0 dist` dans une copie du dépôt : la commande y crée un commit et un tag.
+To try building the ZIP without publishing anything, run `node dev/release.js build 1.2.0 dist` in a copy of the repository: the command creates a commit and a tag there.
 
-## Audit de sécurité
+## Security audit
 
-Dans Claude Code, le skill `dolibarr-security-audit` vérifie que le module respecte les règles de sécurité de Dolibarr et de PHP :
+In Claude Code, the `dolibarr-security-audit` skill checks that the module follows the security rules of Dolibarr and PHP:
 
 ```text
 /dolibarr-security-audit
 /dolibarr-security-audit ajax/label.php
 ```
 
-La première commande audite tout le module, la seconde un fichier ou un dossier. L'audit lit le code sans rien modifier ni lancer : il ne demande ni Docker ni Dolibarr. Le rapport s'affiche dans la conversation.
+The first command audits the whole module, the second one a file or a directory. The audit reads the code without changing or running anything: it needs neither Docker nor Dolibarr. The report is shown in the conversation, in French.
 
-Il ne remplace pas un test d'intrusion. Les constats « à confirmer » et la configuration du serveur se vérifient à la main. Les risques que vous acceptez se notent dans [risques-acceptes.md](.claude/skills/dolibarr-security-audit/references/risques-acceptes.md).
+It does not replace a penetration test. Findings marked "à confirmer" (to be confirmed) and the server configuration must be checked by hand. The risks that you accept are recorded in [risques-acceptes.md](.claude/skills/dolibarr-security-audit/references/risques-acceptes.md) (in French).
 
-## Spécifications
+## Specifications
 
-Le projet utilise [OpenSpec](https://github.com/Fission-AI/OpenSpec) :
+The project uses [OpenSpec](https://github.com/Fission-AI/OpenSpec). The specifications are written in French:
 
 ```shell
 openspec list --specs
@@ -268,8 +272,8 @@ openspec show label-printing --type spec
 openspec validate --specs --strict
 ```
 
-## Licence
+## License
 
 Copyright 2026 Dites Telecom.
 
-Distribué sous [licence Apache 2.0](LICENSE). Brother, b-PAC et P-touch sont des marques de Brother Industries, Ltd. Ce projet n'est pas affilié à Brother.
+Distributed under the [Apache License 2.0](LICENSE). Brother, b-PAC and P-touch are trademarks of Brother Industries, Ltd. This project is not affiliated with Brother.

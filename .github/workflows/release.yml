@@ -1,4 +1,4 @@
-# Publishes a version of the module. See "Publier une version" in README.md.
+# Publishes a version of the module. See "Publishing a version" in README.md.
 name: Release
 run-name: Release ${{ inputs.version }}
 

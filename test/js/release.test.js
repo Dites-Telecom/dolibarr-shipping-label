@@ -42,7 +42,7 @@ beforeEach(() => {
 	const descriptor = fs.readFileSync(path.join(ROOT, DESCRIPTOR), 'utf8');
 	write(DESCRIPTOR, descriptor.replace(/(\$this->version = ')[^']*/, '$11.0.1'));
 	write('.gitattributes', fs.readFileSync(path.join(ROOT, '.gitattributes')));
-	for (const file of ['README.md', 'js/setup.js', 'dev/demo.php', 'test/js/a.test.js', 'openspec/config.yaml', '.github/workflows/release.yml', 'composer.json']) {
+	for (const file of ['README.md', 'README-fr.md', 'js/setup.js', 'dev/demo.php', 'test/js/a.test.js', 'openspec/config.yaml', '.github/workflows/release.yml', 'composer.json']) {
 		write(file, 'test\n');
 	}
 	commit();
@@ -96,7 +96,7 @@ test('builds a release where the version is the same everywhere', () => {
 	const files = readZip(fs.readFileSync(file));
 	assert.match(files.get(`shippinglabel/${DESCRIPTOR}`)(), /version = '1\.1\.0'/);
 	assert.deepEqual([...files.keys()].filter((name) => !name.endsWith('/')).sort(), [
-		'shippinglabel/README.md', `shippinglabel/${DESCRIPTOR}`, 'shippinglabel/js/setup.js',
+		'shippinglabel/README.md', 'shippinglabel/README-fr.md', `shippinglabel/${DESCRIPTOR}`, 'shippinglabel/js/setup.js',
 	].sort());
 });
 

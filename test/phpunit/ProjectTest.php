@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /** Consistency of the files of the module. */
@@ -52,12 +53,14 @@ final class ProjectTest extends TestCase
 		}
 	}
 
-	public function testReadmeExplainsEveryErrorAndSetting(): void
+	#[TestWith(array('README.md', 'en_US'))]
+	#[TestWith(array('README-fr.md', 'fr_FR'))]	// Name that Dolibarr looks for
+	public function testReadmeExplainsEveryErrorAndSetting(string $file, string $lang): void
 	{
-		$readme = file_get_contents(self::ROOT.'/README.md');
+		$readme = file_get_contents(self::ROOT.'/'.$file);
 		$notErrors = array('Searching', 'Printing', 'Print', 'Cancel', 'Sent', 'Roll', 'RollReading', 'RollNone', 'RollOther', 'ChooseTemplate', 'PreviewLoading');
 		$settings = array('DefaultPrinter', 'Upload', 'Copies', 'AutoCut', 'ByRoll');
-		foreach ($this->translations('fr_FR') as $key => $text) {
+		foreach ($this->translations($lang) as $key => $text) {
 			$isError = preg_match('/^ShippingLabel(Error|Js)(.+)$/', $key, $match) && !in_array($match[2], $notErrors);
 			if ($isError || in_array(substr($key, strlen('ShippingLabel')), $settings)) {
 				$this->assertStringContainsString('| '.$text.' |', $readme, $key);
