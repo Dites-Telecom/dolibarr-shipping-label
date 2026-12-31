@@ -153,7 +153,7 @@ L'adresse est imprimée selon les [règles de La Poste](https://aide.laposte.fr/
 | Ville | Majuscules, sans accents ni ponctuation | Majuscules |
 | Pays, s'il diffère de celui de votre société | Majuscules | Majuscules |
 
-Les apostrophes, les tirets, les barres obliques et le signe « & » sont conservés. La Poste admet 6 lignes en France, 7 à l'étranger, et 38 caractères par ligne : au-delà, l'adresse est imprimée en entier. Seule la page « Imprimer des étiquettes » avertit d'une ligne trop longue.
+Chaque signe de ponctuation devient une espace, apostrophes et tirets compris, comme le demande le [guide du courrier de La Poste](https://www.laposte.fr/entreprise-collectivites/sites/default/files/tools-services/Guide_Courrier_2025_0.pdf) : `59650 Villeneuve-d'Ascq` devient `59650 VILLENEUVE D ASCQ`. La Poste admet 6 lignes en France, 7 à l'étranger, et 38 caractères par ligne : au-delà, l'adresse est imprimée en entier. Seule la page « Imprimer des étiquettes » avertit d'une ligne trop longue.
 
 ## Messages d'erreur
 

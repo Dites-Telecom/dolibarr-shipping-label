@@ -171,7 +171,7 @@ L'étiquette MUST contenir uniquement les lignes saisies, dans l'ordre du formul
 
 #### Scenario: Particulier en France
 - **WHEN** l'utilisateur saisit Madame, `Hélène`, `Martin`, `Apt. 4`, aucun bâtiment, `12, rue de l'Église`, `59650`, `Villeneuve-d'Ascq`, en France
-- **THEN** l'étiquette porte la civilité et `Hélène Martin`, puis `APT 4`, `12 RUE DE L'EGLISE` et `59650 VILLENEUVE-D'ASCQ`
+- **THEN** l'étiquette porte la civilité et `Hélène Martin`, puis `APT 4`, `12 RUE DE L EGLISE` et `59650 VILLENEUVE D ASCQ`
 
 #### Scenario: Professionnel
 - **WHEN** l'utilisateur saisit `Société Générale d'Équipement` et `Service Qualité`

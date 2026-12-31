@@ -21,7 +21,7 @@ final class ContentTest extends TestCase
 		$shipment = Fixtures::shipment($company);
 		$this->assertSame(
 			// No phone, email, VAT number, sender nor country
-			array('destinataire' => "Société Générale d'Équipement\n12 RUE DE L'EGLISE\n59000 LILLE", 'reference' => $shipment->ref),
+			array('destinataire' => "Société Générale d'Équipement\n12 RUE DE L EGLISE\n59000 LILLE", 'reference' => $shipment->ref),
 			ShippingLabelContent::build($shipment, $mysoc, $langs)
 		);
 	}
@@ -31,7 +31,7 @@ final class ContentTest extends TestCase
 		$company = Fixtures::company();
 		$contact = Fixtures::contact($company);
 		$this->assertSame(
-			array($company->name, 'Hélène '.$contact->lastname, 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ'),
+			array($company->name, 'Hélène '.$contact->lastname, 'QUAI NORD', '59650 VILLENEUVE D ASCQ'),
 			$this->lines(Fixtures::shipment($company, $contact))
 		);
 	}
@@ -41,7 +41,7 @@ final class ContentTest extends TestCase
 		$company = Fixtures::company();
 		$contact = Fixtures::contact($company, array('address' => '', 'zip' => '', 'town' => ''));
 		$this->assertSame(
-			array($company->name, 'Hélène '.$contact->lastname, '12 RUE DE L\'EGLISE', '59000 LILLE'),
+			array($company->name, 'Hélène '.$contact->lastname, '12 RUE DE L EGLISE', '59000 LILLE'),
 			$this->lines(Fixtures::shipment($company, $contact))
 		);
 	}
@@ -63,13 +63,13 @@ final class ContentTest extends TestCase
 		global $db;
 		$type = array('typent_id' => dol_getIdFromCode($db, 'TE_PRIVATE', 'c_typent', 'code', 'id'));
 		$individual = Fixtures::company($type + array('name' => 'MARTIN'));
-		$this->assertSame(array('MARTIN', '12 RUE DE L\'EGLISE', '59000 LILLE'), $this->lines(Fixtures::shipment($individual)));
+		$this->assertSame(array('MARTIN', '12 RUE DE L EGLISE', '59000 LILLE'), $this->lines(Fixtures::shipment($individual)));
 
 		$contact = Fixtures::contact($individual, array('firstname' => 'Paul', 'lastname' => 'Martin', 'civility_code' => 'MR'));
-		$this->assertSame(array('Monsieur Paul Martin', 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ'), $this->lines(Fixtures::shipment($individual, $contact)));
+		$this->assertSame(array('Monsieur Paul Martin', 'QUAI NORD', '59650 VILLENEUVE D ASCQ'), $this->lines(Fixtures::shipment($individual, $contact)));
 
 		$other = Fixtures::contact($individual, array('lastname' => 'Durand', 'civility_code' => 'MME', 'address' => '', 'zip' => '', 'town' => ''));
-		$this->assertSame(array('Madame Hélène Durand', '12 RUE DE L\'EGLISE', '59000 LILLE'), $this->lines(Fixtures::shipment($individual, $other)));
+		$this->assertSame(array('Madame Hélène Durand', '12 RUE DE L EGLISE', '59000 LILLE'), $this->lines(Fixtures::shipment($individual, $other)));
 
 		// The type that matters is the one of the third party whose name would be printed.
 		$company = Fixtures::company();
@@ -107,13 +107,16 @@ final class ContentTest extends TestCase
 	public static function frenchAddresses(): array
 	{
 		return array(
-			'accents and comma' => array('12, rue de l\'Église', 'Villeneuve-d\'Ascq', '12 RUE DE L\'EGLISE', 'VILLENEUVE-D\'ASCQ'),
+			'accents and comma' => array('12, rue de l\'Église', 'Villeneuve-d\'Ascq', '12 RUE DE L EGLISE', 'VILLENEUVE D ASCQ'),
 			'abbreviation' => array('B.P. 18', 'St.Martin', 'BP 18', 'ST MARTIN'),
 			'abbreviation without space' => array('Z.I.Ouest', 'Lille', 'ZI OUEST', 'LILLE'),
 			'initial' => array('3 rue J.Moulin', 'Lille', '3 RUE J MOULIN', 'LILLE'),
-			'ligature' => array('Sacré-Cœur', 'Lille', 'SACRE-COEUR', 'LILLE'),
-			'typographic apostrophe' => array('5 rue de l’Haÿ', 'Lille', '5 RUE DE L\'HAY', 'LILLE'),
-			'slash and brackets' => array('12/14 rue Haute (cour)', 'Lille Cedex', '12/14 RUE HAUTE COUR', 'LILLE CEDEX'),
+			'ligature' => array('Sacré-Cœur', 'Lille', 'SACRE COEUR', 'LILLE'),
+			'typographic apostrophe' => array('5 rue de l’Haÿ', 'Lille', '5 RUE DE L HAY', 'LILLE'),
+			'slash and brackets' => array('12/14 rue Haute (cour)', 'Lille Cedex', '12 14 RUE HAUTE COUR', 'LILLE CEDEX'),
+			'ampersand and hyphens' => array('12/14 rue Pierre & Marie Curie, Zone Est - Lot 3', 'Saint-Denis', '12 14 RUE PIERRE MARIE CURIE ZONE EST LOT 3', 'SAINT DENIS'),
+			'typographic dashes' => array('Zone Est – Lot 3—4', 'Lille', 'ZONE EST LOT 3 4', 'LILLE'),
+			'line without text' => array("-\n1 rue Haute", 'Lille', '1 RUE HAUTE', 'LILLE'),
 			'more than 38 characters' => array('112 bis boulevard du Maréchal de Lattre de Tassigny', 'Lille', '112 BIS BOULEVARD DU MARECHAL DE LATTRE DE TASSIGNY', 'LILLE'),
 		);
 	}
@@ -138,7 +141,7 @@ final class ContentTest extends TestCase
 			'address' => '3, rue de l\'Océan', 'zip' => '97400', 'town' => 'Saint-Denis', 'country_id' => dol_getIdFromCode($db, 'RE', 'c_country', 'code', 'rowid'), 'country_code' => 'RE',
 		));
 		$lines = $this->lines(Fixtures::shipment($company));
-		$this->assertSame(array('3 RUE DE L\'OCEAN', '97400 SAINT-DENIS'), array_slice($lines, 1, 2));
+		$this->assertSame(array('3 RUE DE L OCEAN', '97400 SAINT DENIS'), array_slice($lines, 1, 2));
 		$this->assertCount(4, $lines);
 		$this->assertSame(mb_strtoupper($lines[3]), $lines[3]);
 	}

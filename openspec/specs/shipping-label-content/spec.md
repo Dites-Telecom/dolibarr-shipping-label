@@ -51,11 +51,11 @@ Le système MUST imprimer le pays de destination uniquement lorsqu'il diffère d
 - **THEN** le nom du pays est imprimé sur la dernière ligne de l'adresse
 
 ### Requirement: Écriture de l'adresse en France
-Pour une destination en France, outre-mer compris, le système MUST imprimer toutes les lignes de l'adresse en majuscules, sans accents ni ponctuation. Les apostrophes, les tirets et les barres obliques MUST être conservés.
+Pour une destination en France, outre-mer compris, le système MUST imprimer toutes les lignes de l'adresse en majuscules, sans accents ni ponctuation. Chaque signe de ponctuation MUST être remplacé par une espace, y compris l'apostrophe, le tiret, la barre oblique et « & », sans espaces doubles ni ligne vide. Les points d'un sigle sont retirés sans espace.
 
 #### Scenario: Adresse accentuée et ponctuée
 - **WHEN** l'adresse est `12, rue de l'Église`, `59650 Villeneuve-d'Ascq`
-- **THEN** l'étiquette porte `12 RUE DE L'EGLISE`, puis `59650 VILLENEUVE-D'ASCQ`
+- **THEN** l'étiquette porte `12 RUE DE L EGLISE`, puis `59650 VILLENEUVE D ASCQ`
 
 #### Scenario: Points dans l'adresse
 - **WHEN** l'adresse contient `B.P. 18` ou `St.Martin`
@@ -63,7 +63,11 @@ Pour une destination en France, outre-mer compris, le système MUST imprimer tou
 
 #### Scenario: Ligatures
 - **WHEN** l'adresse contient `Sacré-Cœur`
-- **THEN** l'étiquette porte `SACRE-COEUR`
+- **THEN** l'étiquette porte `SACRE COEUR`
+
+#### Scenario: Tirets, barres obliques et « & »
+- **WHEN** l'adresse contient `12/14 rue Pierre & Marie Curie`, `Zone Est - Lot 3` et la ville `Saint-Denis`
+- **THEN** l'étiquette porte `12 14 RUE PIERRE MARIE CURIE`, `ZONE EST LOT 3` et `SAINT DENIS`
 
 #### Scenario: Pays non renseigné
 - **GIVEN** une société configurée en France
