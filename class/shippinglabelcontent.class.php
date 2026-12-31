@@ -71,10 +71,7 @@ class ShippingLabelContent
 			throw new ShippingLabelException('ShippingLabelErrorAddress');
 		}
 
-		$names = array(pdfBuildThirdpartyName($nameHolder, $langs));
-		if ($contact) {
-			$names[] = $contact->getFullName($langs, 1);
-		}
+		$names = self::getNames($nameHolder, $contact, $langs);
 		$country = $addressHolder->country_code ? $addressHolder->country_code : $company->country_code;
 
 		return array('destinataire' => self::compose($names, $addressHolder, $country, $sender, $langs), 'reference' => (string) $shipment->ref);
@@ -95,13 +92,11 @@ class ShippingLabelContent
 			throw new ShippingLabelException('ShippingLabelErrorRecordAddress');
 		}
 
-		$names = array(pdfBuildThirdpartyName($record, $langs));	// Reads the third party of a contact
+		$contact = $record instanceof Contact ? $record : null;
+		$names = self::getNames($record, $contact, $langs);	// Reads the third party of a contact
 		$country = $record->country_code;
-		if ($record instanceof Contact) {
-			$names[] = $record->getFullName($langs, 1);
-			if (!$country && is_object($record->thirdparty)) {
-				$country = $record->thirdparty->country_code;
-			}
+		if ($contact && !$country && is_object($contact->thirdparty)) {
+			$country = $contact->thirdparty->country_code;
 		}
 
 		return array('destinataire' => self::compose($names, $record, $country, $sender, $langs), 'reference' => '');
@@ -114,6 +109,37 @@ class ShippingLabelContent
 	public static function hasAddress($holder)
 	{
 		return trim((string) $holder->address) !== '' || trim((string) $holder->town) !== '';
+	}
+
+	/**
+	 * Societe::isACompany() is not used: it takes a third party without type nor VAT number for an individual.
+	 *
+	 * @param Societe $company Third party
+	 * @return bool True if its type is an individual
+	 */
+	public static function isIndividual($company)
+	{
+		return (bool) preg_match('/^TE_PRIVATE/', (string) $company->typent_code);
+	}
+
+	/**
+	 * Lines of the name: third party, then contact. The contact of an individual is printed alone, as both are
+	 * names of a person and La Poste keeps the line above the recipient for a company.
+	 *
+	 * @param Societe|Contact $nameHolder Third party, or contact whose third party is named
+	 * @param ?Contact        $contact    Contact
+	 * @param Translate       $langs      Translations
+	 * @return string[] Lines, some may be empty
+	 */
+	private static function getNames($nameHolder, $contact, $langs)
+	{
+		$name = pdfBuildThirdpartyName($nameHolder, $langs);	// Reads the third party of a contact
+		$company = $nameHolder instanceof Contact ? $nameHolder->thirdparty : $nameHolder;
+		$person = $contact ? trim($contact->getFullName($langs, 1)) : '';
+		if ($person !== '' && is_object($company) && self::isIndividual($company)) {
+			return array($person);
+		}
+		return array($name, $person);
 	}
 
 	/**

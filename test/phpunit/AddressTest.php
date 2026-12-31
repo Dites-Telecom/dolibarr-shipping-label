@@ -49,6 +49,31 @@ final class AddressTest extends TestCase
 		$this->assertSame(array('Client', 'Hélène Martin', 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ'), $this->record($contact));
 	}
 
+	public function testContactOfAnIndividual(): void
+	{
+		global $db, $langs;
+		$individual = Fixtures::company(array('name' => 'MARTIN', 'typent_id' => dol_getIdFromCode($db, 'TE_PRIVATE', 'c_typent', 'code', 'id')));
+		$this->assertSame('TE_PRIVATE', $individual->typent_code);
+		$this->assertSame(array('MARTIN', '12 RUE DE L\'EGLISE', '59000 LILLE'), $this->record($individual));
+
+		$contact = new Contact($db);
+		$contact->fetch(Fixtures::contact($individual, array('firstname' => 'Paul', 'lastname' => 'Martin', 'civility_code' => 'MR'))->id);
+		$expected = array('Monsieur Paul Martin', 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ');
+		$this->assertSame($expected, $this->record($contact));
+		$this->assertSame($expected, $this->free(ShippingLabelAddress::fromRecord($individual, $contact, $langs)));	// Same label from the Tools menu
+
+		$contact->civility_code = $contact->civility = $contact->firstname = $contact->lastname = '';
+		$this->assertSame('MARTIN', $this->record($contact)[0]);
+	}
+
+	/** Dolibarr itself takes a third party without type nor VAT number for an individual. */
+	public function testContactOfAThirdpartyWithoutType(): void
+	{
+		$contact = new Contact($GLOBALS['db']);
+		$contact->fetch(Fixtures::contact(Fixtures::company(array('name' => 'Client', 'tva_intra' => '')), array('lastname' => 'Martin'))->id);
+		$this->assertSame(array('Client', 'Hélène Martin'), array_slice($this->record($contact), 0, 2));
+	}
+
 	public function testContactWithoutThirdparty(): void
 	{
 		$contact = new Contact($GLOBALS['db']);

@@ -12,7 +12,7 @@ Printing starts from the browser, not from the server, so it works even if the D
 
 1. On a validated, in progress or closed shipment, the user clicks "Print label".
 2. They choose the label printer, the template and the number of copies in a dialog, then click "Print". "Label preview" shows the result first, without printing.
-3. Dolibarr provides the name and address of the recipient, and the shipment number.
+3. Dolibarr provides the name and address of the recipient, and the shipment number. If the third party is an individual and the shipment has a delivery contact, only the contact is printed, while the shipping note holds both names.
 4. The page passes them to the Brother b-PAC browser extension, which fills in a `.lbx` label template and prints it.
 
 ### Loaded roll
@@ -27,7 +27,7 @@ The label printer cannot print a template made for another roll than its own. Th
 
 On a computer, a printer icon precedes the address in three places: the card of a third party, the card of a contact, and each line of the contact list of a third party ("Address" column). It opens the same dialog as the shipment.
 
-- The label holds the name and address saved on the record, without a reference. For a contact, the name of its third party is printed above. To correct the address before printing, use the page below.
+- The label holds the name and address saved on the record, without a reference. For a contact, the name of its third party is printed above, unless the type of this third party is "Individual": set this type on its card to avoid printing the name twice. To correct the address before printing, use the page below.
 - The icon only appears if the record has a street or a town.
 - The user must be internal and able to read the record: permission to read third parties for a third party, permission to read contacts for a contact. A user limited to their own third parties can only print those. The permission to read shipments is not needed.
 

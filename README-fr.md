@@ -12,7 +12,7 @@ L'impression part du navigateur, pas du serveur : elle fonctionne donc même si 
 
 1. Sur une expédition validée, en cours ou clôturée, l'utilisateur clique sur « Imprimer l'étiquette ».
 2. Il choisit l'étiqueteuse, le modèle et le nombre d'exemplaires dans une fenêtre, puis clique sur « Imprimer ». « Aperçu de l'étiquette » montre d'abord le résultat, sans imprimer.
-3. Dolibarr fournit le nom et l'adresse du destinataire, ainsi que le numéro d'expédition.
+3. Dolibarr fournit le nom et l'adresse du destinataire, ainsi que le numéro d'expédition. Si le tiers est un particulier et que l'expédition a un contact de livraison, seul le contact est imprimé, alors que le bordereau porte les deux noms.
 4. La page les transmet à l'extension de navigateur Brother b-PAC, qui remplit un modèle d'étiquette `.lbx` et l'imprime.
 
 ### Rouleau chargé
@@ -27,7 +27,7 @@ L'étiqueteuse ne peut pas imprimer un modèle prévu pour un autre rouleau que 
 
 Une icône d'imprimante précède l'adresse, sur ordinateur, à trois endroits : la fiche d'un tiers, la fiche d'un contact et chaque ligne de la liste des contacts d'un tiers (colonne « Adresse »). Elle ouvre la même fenêtre que l'expédition.
 
-- L'étiquette porte le nom et l'adresse enregistrés sur la fiche, sans référence. Pour un contact, le nom de son tiers est imprimé au-dessus. Pour corriger l'adresse avant d'imprimer, utilisez la page ci-dessous.
+- L'étiquette porte le nom et l'adresse enregistrés sur la fiche, sans référence. Pour un contact, le nom de son tiers est imprimé au-dessus, sauf si ce tiers est de type « Particulier » : renseignez ce type sur sa fiche pour éviter un nom en double. Pour corriger l'adresse avant d'imprimer, utilisez la page ci-dessous.
 - L'icône n'apparaît que si la fiche contient une rue ou une ville.
 - Il faut être un utilisateur interne et pouvoir consulter la fiche : droit de lire les tiers pour un tiers, droit de lire les contacts pour un contact. Un utilisateur limité à ses propres tiers n'imprime que ceux-là. Le droit de lire les expéditions n'est pas nécessaire.
 

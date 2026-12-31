@@ -86,7 +86,7 @@ class ShippingLabelAddress
 	public static function fromRecord($company, $contact, $langs)
 	{
 		$langs->load('dict');
-		$isCompany = $company && !preg_match('/^TE_PRIVATE/', (string) $company->typent_code);
+		$isCompany = $company && !ShippingLabelContent::isIndividual($company);
 		$holder = $contact && (!$company || ShippingLabelContent::hasAddress($contact)) ? $contact : $company;
 
 		$fields = array_fill_keys(self::FIELDS, '');

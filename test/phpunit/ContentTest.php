@@ -58,6 +58,26 @@ final class ContentTest extends TestCase
 		$this->assertSame(array($other->name, 'Hélène '.$empty->lastname, '1 QUAI SUD', '13000 MARSEILLE'), $this->lines($shipment));
 	}
 
+	public function testIndividual(): void
+	{
+		global $db;
+		$type = array('typent_id' => dol_getIdFromCode($db, 'TE_PRIVATE', 'c_typent', 'code', 'id'));
+		$individual = Fixtures::company($type + array('name' => 'MARTIN'));
+		$this->assertSame(array('MARTIN', '12 RUE DE L\'EGLISE', '59000 LILLE'), $this->lines(Fixtures::shipment($individual)));
+
+		$contact = Fixtures::contact($individual, array('firstname' => 'Paul', 'lastname' => 'Martin', 'civility_code' => 'MR'));
+		$this->assertSame(array('Monsieur Paul Martin', 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ'), $this->lines(Fixtures::shipment($individual, $contact)));
+
+		$other = Fixtures::contact($individual, array('lastname' => 'Durand', 'civility_code' => 'MME', 'address' => '', 'zip' => '', 'town' => ''));
+		$this->assertSame(array('Madame Hélène Durand', '12 RUE DE L\'EGLISE', '59000 LILLE'), $this->lines(Fixtures::shipment($individual, $other)));
+
+		// The type that matters is the one of the third party whose name would be printed.
+		$company = Fixtures::company();
+		$colleague = Fixtures::contact($company);
+		$this->assertSame(array($company->name, 'Hélène '.$colleague->lastname), array_slice($this->lines(Fixtures::shipment($individual, $colleague)), 0, 2));
+		$this->assertSame(array('Monsieur Paul Martin', 'QUAI NORD'), array_slice($this->lines(Fixtures::shipment($company, $contact)), 0, 2));
+	}
+
 	public function testCompanyNameOptionOfTheShippingNote(): void
 	{
 		global $conf;
