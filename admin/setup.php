@@ -88,6 +88,12 @@ try {
 	} elseif ($action === 'setdoc') {
 		$templates->setDefault($value);
 		$done = 'SetupSaved';
+	} elseif ($action === 'setbyroll') {
+		$templates->setByRoll($value === '1');
+		$done = 'SetupSaved';
+	} elseif ($action === 'setrolls') {
+		$templates->setRollDefaults(GETPOST('roll', 'array:alphanohtml'));
+		$done = 'SetupSaved';
 	} elseif ($action === 'upload') {
 		$file = isset($_FILES['templatefile']) ? $_FILES['templatefile'] : null;
 		if (!$file || !is_string($file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
@@ -140,10 +146,9 @@ foreach (array(
 ) as $name => $key) {
 	$messages[$name] = $langs->transnoentities($key, '{0}', '{1}');
 }
-$config = array(
+$config = shippinglabel_roll_config($templates) + array(
 	'printer' => $printer,
 	'autoCut' => (bool) getDolGlobalInt('SHIPPINGLABEL_AUTOCUT'),
-	'template' => $templates->getDefault(),
 	'templates' => (object) array_combine(array_keys($list), array_map('shippinglabel_template_url', array_map('strval', array_keys($list)))),
 	'sample' => array(
 		'destinataire' => str_replace('|', "\n", $langs->transnoentities('ShippingLabelSampleAddress')),
@@ -213,10 +218,11 @@ $origins = array('shipped' => 'ShippingLabelOriginShipped', 'modified' => 'Shipp
 foreach ($list as $template) {
 	$name = $template['name'];
 	$size = $template['file'] ? $template['file']->getSize() : $langs->trans('ShippingLabelErrorNotLbx');
+	$roll = $template['file'] ? $template['file']->getRollName($langs) : '';
 	$origin = $langs->trans($origins[$template['origin']]);
 
 	print '<tr class="oddeven" data-template="'.dol_escape_htmltag($name).'"><td>'.dol_escape_htmltag($name).'</td>';
-	print '<td>'.$size.' <span class="opacitymedium">('.$origin.')</span></td>';
+	print '<td>'.($roll ? dol_escape_htmltag($langs->transnoentities('ShippingLabelRollAndSize', $roll, $size)) : $size).' <span class="opacitymedium">('.$origin.')</span></td>';
 
 	print '<td class="center">';
 	if ($template['enabled']) {
@@ -262,6 +268,35 @@ print '<input type="file" id="templatefile" name="templatefile" accept=".lbx" re
 print '<input type="submit" class="button small" value="'.dol_escape_htmltag($langs->transnoentities('Upload')).'">';
 print '<div class="opacitymedium small">'.$langs->trans('ShippingLabelUploadHelp').'</div></form><br>';
 
+// Template by roll
+$byRoll = $templates->isByRoll();
+print load_fiche_titre($langs->trans('ShippingLabelRolls'), '', '');
+print '<form method="POST" id="shippinglabel-rolls" action="'.$self.'">';
+print '<input type="hidden" name="token" value="'.newToken().'"><input type="hidden" name="action" value="setrolls">';
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+print '<tr class="liste_titre"><td class="titlefield">'.$langs->trans('Parameter').'</td><td>'.$langs->trans('Value').'</td></tr>';
+print '<tr class="oddeven"><td>'.$langs->trans('ShippingLabelByRoll').'</td><td>';
+print '<a class="reposition" id="shippinglabel-byroll" href="'.shippinglabel_action_url('setbyroll', $byRoll ? '0' : '1').'">';
+print img_picto($langs->trans($byRoll ? 'Enabled' : 'Disabled'), $byRoll ? 'switch_on' : 'switch_off').'</a>';
+print '<div class="opacitymedium small">'.$langs->trans('ShippingLabelByRollHelp').'</div></td></tr>';
+if ($byRoll) {
+	$defaults = $templates->getRollDefaults();
+	foreach ($templates->getRolls() as $id => $roll) {
+		$none = count($roll['templates']) > 1 ? $langs->trans('ShippingLabelRollNoDefault') : $langs->trans('ShippingLabelRollOnlyOne', $roll['templates'][0]);
+		print '<tr class="oddeven"><td><label for="roll_'.$id.'">'.dol_escape_htmltag($langs->transnoentities('ShippingLabelRollDefault', $roll['name'])).'</label></td>';
+		print '<td><select class="flat minwidth300" id="roll_'.$id.'" name="roll['.$id.']"><option value="">'.$none.'</option>';
+		foreach ($roll['templates'] as $name) {
+			print '<option value="'.dol_escape_htmltag($name).'"'.($name === ($defaults[$id] ?? '') ? ' selected' : '').'>'.dol_escape_htmltag($name).'</option>';
+		}
+		print '</select></td></tr>';
+	}
+}
+print '</table></div>';
+if ($byRoll) {
+	print '<div class="center"><input type="submit" class="button" value="'.dol_escape_htmltag($langs->transnoentities('Save')).'"></div>';
+}
+print '</form><br>';
+
 // Options
 print load_fiche_titre($langs->trans('ShippingLabelOptions'), '', '');
 print '<form method="POST" action="'.$self.'">';
@@ -276,7 +311,7 @@ print '</table></div>';
 print '<div class="center"><input type="submit" class="button" value="'.dol_escape_htmltag($langs->transnoentities('Save')).'"></div></form>';
 
 print '</div>';
-print shippinglabel_scripts(array('bpac_client.js', 'setup.js'));
+print shippinglabel_scripts(array('rolls.js', 'bpac_client.js', 'setup.js'));
 
 llxFooter();
 $db->close();

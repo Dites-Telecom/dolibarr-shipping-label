@@ -39,7 +39,9 @@ final class TemplatesTest extends TestCase
 	{
 		global $conf, $db;
 		$db->query('DELETE FROM '.MAIN_DB_PREFIX."document_model WHERE type = 'shippinglabel'");
-		dolibarr_del_const($db, 'SHIPPINGLABEL_ADDON_LBX', $conf->entity);
+		foreach (array('SHIPPINGLABEL_ADDON_LBX', 'SHIPPINGLABEL_BY_ROLL', 'SHIPPINGLABEL_ROLL_DEFAULTS') as $name) {
+			dolibarr_del_const($db, $name, $conf->entity);
+		}
 		array_map('unlink', glob($this->upload.'/*'));
 	}
 
@@ -199,6 +201,62 @@ final class TemplatesTest extends TestCase
 			$this->assertRefused('ShippingLabelErrorUnknownTemplate', fn () => $this->templates->getPath($name));
 			$this->assertRefused('ShippingLabelErrorUnknownTemplate', fn () => $this->templates->enable($name));
 		}
+	}
+
+	/** A template for the 62 mm tape or for the 38 x 90 mm labels, enabled */
+	private function add(string $name, int $format): void
+	{
+		$paper = 'width="175.7pt" height="82.2pt" orientation="portrait" autoLength="false" format="'.$format.'"';
+		$this->templates->store($this->file(Fixtures::xml(array('destinataire', 'reference'), $paper)), $name.'.lbx', true);
+		$this->templates->enable($name);
+	}
+
+	public function testRolls(): void
+	{
+		$this->assertFalse($this->templates->isByRoll());
+		$this->assertSame(array(259), array_keys($this->templates->getRolls()), 'only the enabled templates');
+		$this->templates->enable('DK-11208');
+		$this->add('Perso', 279);
+		$this->assertSame(array('DK-22205', 'Perso'), $this->templates->getRolls()[259]['templates']);
+		$this->assertSame(array('DK-11208'), $this->templates->getRolls()[272]['templates']);
+	}
+
+	public function testDefaultByRoll(): void
+	{
+		$this->templates->enable('DK-11208');
+		$this->add('Perso', 259);
+		$this->templates->setByRoll(true);
+		$this->templates->setRollDefaults(array(259 => 'Perso', 272 => ''));
+		$this->assertSame(array(259 => 'Perso'), $this->manager()->getRollDefaults());
+		$this->assertSame('DK-22205', $this->templates->getDefault());
+
+		$this->templates->disable('DK-11208');
+		foreach (array(array(259 => 'absent'), array(259 => 'DK-11208'), array(272 => 'DK-11208'), array(259 => 'Perso', 272 => 'DK-22205'), array(1 => 'Perso'), array(259 => array('Perso'))) as $names) {
+			$this->assertRefused('ShippingLabelErrorRollDefault', fn () => $this->templates->setRollDefaults($names));
+			$this->assertSame(array(259 => 'Perso'), $this->templates->getRollDefaults());
+		}
+
+		// The same name, for another roll
+		$this->add('Perso', 272);
+		$this->assertSame(array(), $this->templates->getRollDefaults());
+	}
+
+	public function testDefaultOfARollIsProtected(): void
+	{
+		$this->add('Perso', 259);
+		$this->templates->setRollDefaults(array(259 => 'Perso'));
+		$this->templates->setByRoll(true);
+		$this->assertRefused('ShippingLabelErrorIsRollDefault', fn () => $this->templates->disable('Perso'));
+		$this->assertRefused('ShippingLabelErrorIsRollDefault', fn () => $this->templates->delete('Perso'));
+		$this->assertContains('Perso', $this->templates->getEnabledNames());
+
+		$this->templates->setByRoll(false);
+		$this->templates->setByRoll(true);
+		$this->assertSame(array(259 => 'Perso'), $this->templates->getRollDefaults(), 'kept while the option is off');
+		$this->templates->setByRoll(false);
+		$this->templates->disable('Perso');
+		$this->templates->setByRoll(true);
+		$this->assertSame(array(), $this->templates->getRollDefaults());
 	}
 
 	public function testNotListedWithShippingNotes(): void

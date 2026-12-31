@@ -29,6 +29,41 @@ final class LbxFileTest extends TestCase
 		$this->assertSame(array('destinataire', 'reference'), (new LbxFile($dir.'DK-22205.lbx'))->fields);
 	}
 
+	public static function formats(): array
+	{
+		return array(
+			'tape' => array(259, 259, '62 mm continu'), 'tape in 2 strips' => array(279, 259, '62 mm continu'), 'tape in 4 strips' => array(290, 258, '29 mm continu'),
+			'die-cut' => array(272, 272, '38 × 90 mm'), 'round' => array(363, 363, 'rond de 24 mm'),
+			'unknown' => array(999, 999, '62 × 29 mm'), 'none' => array(0, 0, '62 × 29 mm'),
+		);
+	}
+
+	#[DataProvider('formats')]
+	public function testRoll(int $format, int $id, string $name): void
+	{
+		$french = new Translate('', $GLOBALS['conf']);
+		$french->setDefaultLang('fr_FR');
+		$french->load('shippinglabel@shippinglabel');
+		$paper = 'width="175.7pt" height="82.2pt" orientation="portrait" autoLength="false"'.($format ? ' format="'.$format.'"' : '');
+		$file = new LbxFile(Fixtures::lbx($this->path, Fixtures::xml(array('destinataire', 'reference'), $paper)));
+		$this->assertSame($format, $file->format);
+		$this->assertSame($id, ShippingLabelRoll::getId($file->format));
+		$this->assertSame($name, $file->getRollName($french));
+	}
+
+	public function testRollsOfTheDriver(): void
+	{
+		global $langs;
+		$dir = dirname(__DIR__, 2).'/templates/';
+		$this->assertSame(array(259, 272), array((new LbxFile($dir.'DK-22205.lbx'))->format, (new LbxFile($dir.'DK-11208.lbx'))->format));
+		$rolls = ShippingLabelRoll::getAll($langs);
+		$this->assertCount(38, $rolls);	// Formats of the QL-700 and of the QL-720NW
+		foreach ($rolls as $roll) {
+			$this->assertSame($roll['id'], $rolls[$roll['id']]['id']);
+			$this->assertNotSame('', $roll['name']);
+		}
+	}
+
 	public function testAutomaticLength(): void
 	{
 		Fixtures::lbx($this->path, Fixtures::xml(array('reference', 'logo', 'destinataire'), 'width="175.7pt" height="82.2pt" autoLength="true"'));

@@ -62,6 +62,53 @@ for (const [name, options, code, params, extra] of [
 	});
 }
 
+const ROLLS = { 259: { id: 259, name: '62 mm' }, 279: { id: 259, name: '62 mm' }, 272: { id: 272, name: '38 × 90 mm' } };
+const withRoll = (format, extra) => job({ template: { ...TEMPLATE, format }, rolls: ROLLS, ...extra });
+
+for (const [name, loaded, code, params] of [
+	['another roll', 272, 'RollMismatch', ['DK-22205', '62 mm', '38 × 90 mm']],
+	['no roll', 0, 'NoRoll', ['Brother QL-700']],
+]) {
+	test(`refuses to print: ${name}`, async () => {
+		const ext = installFakeExtension(document, { rolls: { 'Brother QL-700': loaded } });
+		for (const operation of [Bpac.print, Bpac.check]) {
+			await assert.rejects(operation(withRoll(259)), (error) => fails(code, params)(error) && error.roll === loaded);
+			assert.equal(ext.calls.at(-1), 'IDocument::Close');
+		}
+		assert.ok(!ext.calls.includes('IDocument::StartPrint'));
+		assert.ok(!ext.calls.includes('IObject::SetText'), 'the address is not sent for nothing');
+	});
+}
+
+test('prints a label in 2 strips, and when a format is unknown', async () => {
+	const ext = installFakeExtension(document);
+	await Bpac.print(withRoll(279));
+	ext.rolls['Brother QL-700'] = 999;
+	await Bpac.print(withRoll(259));
+	ext.rolls['Brother QL-700'] = 272;
+	await Bpac.print(withRoll(999));
+	assert.equal(ext.calls.filter((c) => c === 'IDocument::PrintOut').length, 3);
+});
+
+test('reads the roll of each printer without printing', async () => {
+	const ext = installFakeExtension(document, { printers: ['A', 'B'], rolls: { A: 272, B: 0 } });
+	assert.deepEqual(await Promise.all(['A', 'B', 'missing'].map(Bpac.getRoll)), [272, 0, 0]);
+	assert.ok(!ext.calls.includes('IDocument::Open'));
+	ext.connect = false;
+	await assert.rejects(Bpac.getRoll('A'), fails('NoComponent'));
+});
+
+test('gives up reading a roll after 15 seconds', async () => {
+	installFakeExtension(document, { silent: 'IPrinter::GetMediaId' });
+	const realSetTimeout = setTimeout;
+	mock.method(global, 'setTimeout', (fn, ms) => realSetTimeout(fn, ms >= 15000 ? 50 : ms));
+	try {
+		await assert.rejects(Bpac.getRoll('Brother QL-700'), fails('Timeout'));
+	} finally {
+		mock.restoreAll();
+	}
+});
+
 test('reports a refused print and releases the printer', async () => {
 	const ext = installFakeExtension(document, { printFails: true });
 	await assert.rejects(Bpac.print(job()), fails('PrintFailed'));

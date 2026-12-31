@@ -4,7 +4,7 @@
  */
 
 /**
- * Texts used by the JavaScript files, with {0} and {1} in place of parameters.
+ * Texts used by the JavaScript files, with {0}, {1} and {2} in place of parameters.
  *
  * @param Translate $langs Translations
  * @return array<string,string> Texts by error code or name
@@ -17,11 +17,12 @@ function shippinglabel_js_messages($langs)
 		'MediaUnsupported', 'FieldMissing', 'FieldNotFilled', 'PrintFailed', 'PreviewFailed', 'Unknown',
 		// Other texts
 		'Server', 'Searching', 'NoPrinter', 'DefaultPrinterMissing', 'Printing', 'Print', 'Cancel', 'Sent',
-		'LineTooLong', 'Prefill',
+		'LineTooLong', 'Prefill', 'NoRoll', 'RollMismatch', 'NoTemplateForRoll',
+		'Roll', 'RollReading', 'RollNone', 'RollOther', 'ChooseTemplate', 'PreviewLoading',
 	);
 	$messages = array('Copies' => $langs->transnoentities('ShippingLabelErrorCopies'));
 	foreach ($keys as $key) {
-		$messages[$key] = $langs->transnoentities('ShippingLabelJs'.$key, '{0}', '{1}');
+		$messages[$key] = $langs->transnoentities('ShippingLabelJs'.$key, '{0}', '{1}', '{2}');
 	}
 	return $messages;
 }
@@ -88,6 +89,30 @@ function shippinglabel_fetch_record($db, $user, $element, $id)
 }
 
 /**
+ * Settings of js/rolls.js.
+ *
+ * @param ShippingLabelTemplates $manager Templates
+ * @return array<string,mixed> Settings
+ */
+function shippinglabel_roll_config($manager)
+{
+	global $langs;
+
+	$formats = array();
+	foreach ($manager->getAll() as $name => $template) {
+		$formats[$name] = $template['file'] ? $template['file']->format : 0;
+	}
+	return array(
+		'byRoll' => $manager->isByRoll(),
+		'rolls' => (object) ShippingLabelRoll::getAll($langs),
+		'rollDefaults' => (object) $manager->getRollDefaults(),
+		'formats' => (object) $formats,
+		'enabled' => $manager->getEnabledNames(),
+		'template' => $manager->getDefault(),
+	);
+}
+
+/**
  * Settings of js/print_form.js.
  *
  * @param DoliDB $db Database handler
@@ -103,9 +128,8 @@ function shippinglabel_print_config($db)
 	foreach ($manager->getEnabledNames() as $name) {
 		$urls[$name] = shippinglabel_template_url($name);
 	}
-	return array(
+	return shippinglabel_roll_config($manager) + array(
 		'templates' => (object) $urls,
-		'template' => $manager->getDefault(),
 		'printer' => getDolGlobalString('SHIPPINGLABEL_PRINTER'),
 		'copies' => min(10, max(1, getDolGlobalInt('SHIPPINGLABEL_COPIES', 1))),
 		'autoCut' => (bool) getDolGlobalInt('SHIPPINGLABEL_AUTOCUT'),
@@ -126,10 +150,18 @@ function shippinglabel_print_rows($db, $config)
 
 	require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 	$form = new Form($db);
-	$names = array_keys((array) $config['templates']);
+	$labels = array();
+	foreach ((new ShippingLabelTemplates($db))->getAll() as $name => $template) {
+		if (in_array((string) $name, $config['enabled'], true)) {
+			$labels[$name] = $name.($template['file'] ? ' – '.$template['file']->getRollName($langs) : '');
+		}
+	}
+	// Filled by js/print_form.js
+	$roll = '<div class="small"><span id="shippinglabel-roll" class="opacitymedium" role="status" aria-live="polite"></span> ';
+	$roll .= '<a href="#" id="shippinglabel-read-roll" style="display: none">'.img_picto($langs->trans('ShippingLabelReadRoll'), 'refresh').'</a></div>';
 	$rows = array(
-		'printer' => array('ShippingLabelPrinter', $form->selectarray('shippinglabel_printer', array(), '', 0, 0, 0, '', 0, 0, 0, '', 'minwidth300')),
-		'template' => array('ShippingLabelTemplate', $form->selectarray('shippinglabel_template', array_combine($names, $names), $config['template'], 0, 0, 0, '', 0, 0, 0, '', 'minwidth300')),
+		'printer' => array('ShippingLabelPrinter', $form->selectarray('shippinglabel_printer', array(), '', 0, 0, 0, '', 0, 0, 0, '', 'minwidth300').$roll),
+		'template' => array('ShippingLabelTemplate', $form->selectarray('shippinglabel_template', $labels, $config['template'], 0, 0, 0, '', 0, 0, 0, '', 'minwidth300')),
 		'copies' => array('ShippingLabelCopies', '<input type="number" class="width50" id="shippinglabel_copies" min="1" max="10" step="1" value="'.((int) $config['copies']).'">'),
 	);
 	$html = '';
@@ -138,6 +170,19 @@ function shippinglabel_print_rows($db, $config)
 		$html .= '<div class="tagtd left">'.$row[1].'</div></div>';
 	}
 	return $html;
+}
+
+/**
+ * Preview of the label, closed at first, driven by js/print_form.js.
+ *
+ * @return string HTML
+ */
+function shippinglabel_print_preview()
+{
+	global $langs;
+
+	return '<details id="shippinglabel-label" class="paddingtopbottomonly"><summary class="cursorpointer">'.$langs->trans('ShippingLabelPreview').'</summary>'
+		.'<div id="shippinglabel-label-content" role="status" aria-live="polite" style="padding-top: 8px"></div></details>';
 }
 
 /**

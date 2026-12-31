@@ -161,10 +161,10 @@ class ActionsShippinglabel extends CommonHookActions
 		$html = '<div id="shippinglabel-dialog" style="display: none" title="'.dol_escape_htmltag($langs->transnoentities($title)).'"';
 		$html .= ' data-config="'.htmlspecialchars(json_encode($config), ENT_QUOTES).'">';
 		$html .= '<div class="confirmquestions"><div class="tagtable paddingtopbottomonly centpercent noborderspacing">';
-		$html .= shippinglabel_print_rows($this->db, $config).'</div></div>';
+		$html .= shippinglabel_print_rows($this->db, $config).'</div>'.shippinglabel_print_preview().'</div>';
 		$html .= '<div class="confirmmessage" style="padding-top: 15px">'.img_help(0, '').' <span id="shippinglabel-confirm"></span></div>';
 		$html .= '<div id="shippinglabel-message" role="status" aria-live="polite" style="margin-top: 10px"></div>';
 		$html .= '</div>';
-		return $html.shippinglabel_scripts(array('bpac_client.js', 'print_form.js', 'print_dialog.js'));
+		return $html.shippinglabel_scripts(array('rolls.js', 'bpac_client.js', 'print_form.js', 'print_dialog.js'));
 	}
 }

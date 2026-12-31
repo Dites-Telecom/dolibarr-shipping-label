@@ -13,6 +13,7 @@
 (function (root) {
 	'use strict';
 
+	const Rolls = typeof module !== 'undefined' && module.exports ? require('./rolls.js') : root.ShippingLabelRolls;
 	const TIMEOUT_MS = 15000;
 	const EXTENSION_WAIT_MS = 3000;
 	const AUTO_CUT = 0x1;
@@ -109,6 +110,31 @@
 		});
 	}
 
+	/** The answer is positive even when the label printer is off or empty: the number is then 0. */
+	async function loadedRoll(p) {
+		return Number((await call('IPrinter::GetMediaId', { p })).id) || 0;
+	}
+
+	/** Returns the number of the format of the roll in a printer, or 0. Takes 4 seconds if a network printer is off. */
+	function getRoll(name) {
+		return exclusive(async () => {
+			await checkExtension();
+			if (!(await call('IDocument::SetPrinter', { name, fit: 0 })).ret) return 0;
+			const { p } = await must('IDocument::GetPrinter', {}, 'NoComponent');
+			return loadedRoll(p);
+		});
+	}
+
+	/** Refuses a roll that the template cannot be printed on. The error holds the number of the loaded roll. */
+	async function checkRoll(p, printer, template, rolls) {
+		const loaded = await loadedRoll(p);
+		const result = Rolls.match(rolls, loaded, template.format);
+		if (result !== 'none' && result !== 'different') return;
+		const error = result === 'none' ? new BpacError('NoRoll', [printer])
+			: new BpacError('RollMismatch', [template.name, rolls[template.format].name, rolls[loaded].name]);
+		throw Object.assign(error, { roll: loaded });
+	}
+
 	/** Runs a function on an open template, then closes the template whatever happens. */
 	async function withTemplate(template, operation) {
 		await must('IDocument::Open', { filePath: template.url }, 'TemplateOpen', [template.name]);
@@ -130,10 +156,10 @@
 	/**
 	 * Checks everything, then prints unless "copies" is 0.
 	 *
-	 * @param {{template: {name: string, url: string}, printer: string, data: Object<string, string>,
-	 *          copies: number, autoCut: boolean, onStep?: function(string): void}} job
+	 * @param {{template: {name: string, url: string, format: number}, printer: string, data: Object<string, string>,
+	 *          rolls: Object, copies: number, autoCut: boolean, onStep?: function(string): void}} job
 	 */
-	function run({ template, printer, data, copies, autoCut, onStep = () => {} }) {
+	function run({ template, printer, data, rolls, copies, autoCut, onStep = () => {} }) {
 		return exclusive(async () => {
 			await checkExtension();
 			onStep('extension');
@@ -157,6 +183,7 @@
 				if (!media || !Array.from(mediaNames || []).includes(media)) {
 					throw new BpacError('MediaUnsupported', [template.name, media || '?']);
 				}
+				await checkRoll(p, printer, template, rolls);
 				onStep('media');
 
 				await fill(template, data);
@@ -194,13 +221,25 @@
 		});
 	}
 
-	/** Translates an error. "messages" maps codes to texts with {0} and {1} placeholders. */
+	/** Same as preview(), on a canvas: the Content-Security-Policy of Dolibarr may forbid "data:" and "blob:" images. */
+	async function draw(job) {
+		const blob = await preview(job);
+		const bitmap = await createImageBitmap(blob).catch(() => { throw new BpacError('PreviewFailed', [job.template.name]); });
+		const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height });
+		canvas.setAttribute('role', 'img');
+		canvas.setAttribute('aria-label', job.template.name);
+		canvas.style.cssText = 'max-width: 100%; border: 1px solid #ccc';
+		canvas.getContext('2d').drawImage(bitmap, 0, 0);
+		return canvas;
+	}
+
+	/** Translates an error. "messages" maps codes to texts with {0}, {1} and {2} placeholders. */
 	function describe(error, messages) {
 		const text = messages[error && error.code] || messages.Unknown;
 		return text.replace(/\{(\d)\}/g, (match, index) => (error.params || [])[index] ?? '');
 	}
 
-	const api = { getPrinters, getPrinterState, print, check, preview, describe, BpacError };
+	const api = { getPrinters, getPrinterState, getRoll, print, check, preview, draw, describe, BpacError };
 	if (typeof module !== 'undefined' && module.exports) module.exports = api;
 	else root.ShippingLabelBpac = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -550,7 +550,7 @@ final class HttpTest extends TestCase
 			preg_match('/name="token" value="([^"]+)"|token=([0-9a-f]{20,})/', self::as($profile, '/user/card.php')['body'], $match);
 			$token = end($match);
 			$this->assertNotEmpty($token);
-			foreach (array('setprinter', 'setoptions', 'set', 'del', 'setdoc', 'upload', 'confirm_restore', 'confirm_delete', 'download') as $action) {
+			foreach (array('setprinter', 'setoptions', 'set', 'del', 'setdoc', 'setbyroll', 'setrolls', 'upload', 'confirm_restore', 'confirm_delete', 'download') as $action) {
 				$body = self::as($profile, self::MODULE.'/admin/setup.php', array(
 					'action' => $action, 'token' => $token, 'printer' => 'Pirate', 'copies' => '9', 'value' => 'DK-11208', 'confirm' => 'yes',
 				))['body'];
@@ -558,6 +558,8 @@ final class HttpTest extends TestCase
 				$this->assertStringNotContainsString('label.xml', $body);
 			}
 		}
+		self::as('reader', self::MODULE.'/admin/setup.php?action=setbyroll&value=1&token='.$token);
+		$this->assertSame('', self::constant('SHIPPINGLABEL_BY_ROLL'));
 		$this->assertSame('Brother QL-700', self::constant('SHIPPINGLABEL_PRINTER'));
 		$this->assertSame('1', self::constant('SHIPPINGLABEL_COPIES'));
 		$this->assertSame('DK-22205', self::constant('SHIPPINGLABEL_ADDON_LBX'));
@@ -568,8 +570,58 @@ final class HttpTest extends TestCase
 		self::submit(array('action' => 'setprinter', 'printer' => 'Pirate'), false);
 		self::as('admin', self::MODULE.'/admin/setup.php?action=setdoc&value=DK-11208');
 		self::as('admin', self::MODULE.'/admin/setup.php?action=setdoc&value=DK-11208&token=wrong');
+		self::as('admin', self::MODULE.'/admin/setup.php?action=setbyroll&value=1');
+		self::submit(array('action' => 'setrolls', 'roll[259]' => 'DK-22205'), false);
+		$this->assertSame(array('', ''), array(self::constant('SHIPPINGLABEL_BY_ROLL'), self::constant('SHIPPINGLABEL_ROLL_DEFAULTS')));
 		$this->assertSame('Brother QL-700', self::constant('SHIPPINGLABEL_PRINTER'));
 		$this->assertSame('DK-22205', self::constant('SHIPPINGLABEL_ADDON_LBX'));
+	}
+
+	/** @return array<string,mixed> Settings given to the JavaScript of a page */
+	private static function config(string $profile, string $path): array
+	{
+		self::assertSame(1, preg_match('/id="shippinglabel-(?:dialog|page|setup)"[^>]*data-config="([^"]*)"/', self::as($profile, $path)['body'], $match));
+		return json_decode(html_entity_decode($match[1], ENT_QUOTES), true);
+	}
+
+	public function testTemplateByRoll(): void
+	{
+		$card = '/expedition/card.php?id='.self::$shipment->id;
+		$page = self::submit(array('action' => 'set', 'value' => 'DK-11208'));
+		$this->assertStringContainsString('Rouleau : 62 mm continu. Étiquette : 100 × 62 mm', $page);
+		$this->assertStringContainsString('Rouleau : 38 × 90 mm. Étiquette : 90 × 38 mm', $page);
+		$this->assertStringContainsString('Choisir le modèle selon le rouleau chargé', $page);
+		$this->assertStringNotContainsString('name="roll[', $page, 'hidden while the option is off');
+		foreach (array($card, self::MODULE.'/labels.php') as $path) {
+			$config = self::config('reader', $path);
+			$this->assertFalse($config['byRoll']);
+			$this->assertSame(array('DK-11208' => 272, 'DK-22205' => 259), $config['formats']);
+			$this->assertSame(array('id' => 259, 'name' => '62 mm continu'), $config['rolls'][279]);
+			$body = html_entity_decode(self::as('reader', $path)['body'], ENT_QUOTES);
+			foreach (array('>DK-22205 – 62 mm continu<', '>DK-11208 – 38 × 90 mm<', 'id="shippinglabel-roll"', '<details id="shippinglabel-label"') as $text) {
+				$this->assertStringContainsString($text, $body);
+			}
+		}
+
+		$page = self::submit(array('action' => 'setbyroll', 'value' => '1'));
+		$this->assertStringContainsString('name="roll[259]"', $page);
+		$this->assertStringContainsString('Modèle par défaut du rouleau 38 × 90 mm<', $page);
+		$this->assertStringContainsString('name="roll[272]"', $page);
+		$this->assertStringContainsString('pas prévu pour ce rouleau', self::submit(array('action' => 'setrolls', 'roll[259]' => 'DK-11208')));
+		$this->assertSame('', self::constant('SHIPPINGLABEL_ROLL_DEFAULTS'));
+		$page = self::submit(array('action' => 'setrolls', 'roll[259]' => '', 'roll[272]' => 'DK-11208'));
+		$this->assertStringContainsString('<option value="DK-11208" selected>', $page);
+		$config = self::config('reader', $card);
+		$this->assertTrue($config['byRoll']);
+		$this->assertSame(array(272 => 'DK-11208'), $config['rollDefaults']);
+		$this->assertStringContainsString('du rouleau 38 × 90 mm', self::submit(array('action' => 'del', 'value' => 'DK-11208')));
+
+		self::submit(array('action' => 'setbyroll', 'value' => '0'));
+		self::submit(array('action' => 'del', 'value' => 'DK-11208'));
+		global $conf, $db;
+		foreach (array('SHIPPINGLABEL_BY_ROLL', 'SHIPPINGLABEL_ROLL_DEFAULTS') as $name) {
+			dolibarr_del_const($db, $name, $conf->entity);
+		}
 	}
 
 	public function testPrinterAndOptions(): void
@@ -609,6 +661,12 @@ final class HttpTest extends TestCase
 		$this->assertSame(file_get_contents($source), $download('DK-22205'));
 		$this->assertSame(file_get_contents($source), self::request('', self::MODULE.'/public/template.php/1/DK-22205.lbx')['body']);
 		self::submit(array('action' => 'confirm_restore', 'value' => 'DK-22205', 'confirm' => 'yes'));
+
+		// The roll is the one of the new file
+		$this->assertStringContainsString('Rouleau : 38 × 90 mm. Étiquette : 90 × 38 mm', self::submit(array('action' => 'upload', 'replace' => '1',
+			'templatefile' => new CURLFile(dirname(__DIR__, 2).'/templates/DK-11208.lbx', 'application/octet-stream', 'DK-22205.lbx'))));
+		$this->assertSame(array('DK-11208' => 272, 'DK-22205' => 272), self::config('admin', self::MODULE.'/admin/setup.php')['formats']);
+		$this->assertStringContainsString('Rouleau : 62 mm continu.', self::submit(array('action' => 'confirm_restore', 'value' => 'DK-22205', 'confirm' => 'yes')));
 		$this->assertSame($original, $download('DK-22205'));
 
 		// New template: upload, enable, default, then delete

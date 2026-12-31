@@ -55,8 +55,8 @@ final class ProjectTest extends TestCase
 	public function testReadmeExplainsEveryErrorAndSetting(): void
 	{
 		$readme = file_get_contents(self::ROOT.'/README.md');
-		$notErrors = array('Searching', 'Printing', 'Print', 'Cancel', 'Sent');
-		$settings = array('DefaultPrinter', 'Upload', 'Copies', 'AutoCut');
+		$notErrors = array('Searching', 'Printing', 'Print', 'Cancel', 'Sent', 'Roll', 'RollReading', 'RollNone', 'RollOther', 'ChooseTemplate', 'PreviewLoading');
+		$settings = array('DefaultPrinter', 'Upload', 'Copies', 'AutoCut', 'ByRoll');
 		foreach ($this->translations('fr_FR') as $key => $text) {
 			$isError = preg_match('/^ShippingLabel(Error|Js)(.+)$/', $key, $match) && !in_array($match[2], $notErrors);
 			if ($isError || in_array(substr($key, strlen('ShippingLabel')), $settings)) {

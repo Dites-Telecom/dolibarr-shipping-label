@@ -9,9 +9,17 @@ Module Dolibarr édité par **Dites Telecom**. Il imprime des étiquettes d'exp�
 L'impression part du navigateur, pas du serveur : elle fonctionne donc même si l'imprimante n'est pas accessible depuis le serveur Dolibarr.
 
 1. Sur une expédition validée, en cours ou clôturée, l'utilisateur clique sur « Imprimer l'étiquette ».
-2. Il choisit l'étiqueteuse, le modèle et le nombre d'exemplaires dans une fenêtre, puis clique sur « Imprimer ».
+2. Il choisit l'étiqueteuse, le modèle et le nombre d'exemplaires dans une fenêtre, puis clique sur « Imprimer ». « Aperçu de l'étiquette » montre d'abord le résultat, sans imprimer.
 3. Dolibarr fournit le nom et l'adresse du destinataire, ainsi que le numéro d'expédition.
 4. La page les transmet à l'extension de navigateur Brother b-PAC, qui remplit un modèle d'étiquette `.lbx` et l'imprime.
+
+### Rouleau chargé
+
+L'étiqueteuse ne peut pas imprimer un modèle prévu pour un autre rouleau que le sien. La fenêtre lit donc son rouleau à l'ouverture et à chaque changement d'étiqueteuse, puis l'affiche.
+
+- Les modèles prévus pour un autre rouleau sont grisés, et « Imprimer » est désactivé si le modèle choisi en fait partie.
+- Sans rouleau détecté, l'impression est aussi désactivée. Allumez l'étiqueteuse ou chargez un rouleau, puis cliquez sur l'icône à côté du rouleau pour le relire. Avec une étiqueteuse réseau éteinte, la lecture prend environ 4 secondes.
+- Un rouleau que le module ne connaît pas, par exemple le ruban bicolore des QL-800, ne bloque rien.
 
 ### Imprimer l'adresse d'un tiers ou d'un contact
 
@@ -94,7 +102,7 @@ Adaptez le chemin si Dolibarr est dans un sous-dossier. N'excluez rien d'autre :
 1. Branchez la QL-700, installez son pilote, et vérifiez qu'elle apparaît dans les imprimantes de Windows. Si le voyant « Editor Lite » est allumé, éteignez-le en maintenant son bouton appuyé.
 2. Installez le composant client b-PAC **32 bits**, même sur un Windows 64 bits.
 3. Installez l'extension Brother b-PAC dans le navigateur, puis rechargez Dolibarr.
-4. Un administrateur peut ouvrir le panneau du module sur ce poste et cliquer sur « Vérifier sans imprimer ». Chaque étape doit être cochée.
+4. Un administrateur peut ouvrir le panneau du module sur ce poste et cliquer sur « Vérifier sans imprimer ». Chaque étape doit être cochée. Le modèle contrôlé est celui que la fenêtre d'impression proposerait, et son rouleau doit être dans l'étiqueteuse.
 
 Donnez le même nom Windows à l'étiqueteuse sur tous les postes : elle sera ainsi présélectionnée partout.
 
@@ -105,6 +113,7 @@ Donnez le même nom Windows à l'étiqueteuse sur tous les postes : elle sera ai
 | Étiqueteuse par défaut | Nom Windows de l'étiqueteuse présélectionnée. Les étiqueteuses détectées sont proposées ; un autre nom peut être saisi. |
 | État | Un modèle actif est proposé au moment d'imprimer. |
 | Défaut | Modèle présélectionné. Le choisir l'active. |
+| Choisir le modèle selon le rouleau chargé | Désactivé au départ. Le modèle présélectionné devient celui du rouleau que contient l'étiqueteuse choisie, et non plus le modèle « Défaut ». Chaque rouleau reçoit son modèle par défaut. Si un seul modèle actif convient, il est pris automatiquement ; si plusieurs conviennent sans défaut choisi, l'utilisateur choisit. |
 | Déposer un modèle (.lbx) | Ajoute un modèle, ou remplace celui du même nom après confirmation. |
 | Nombre d'exemplaires (1 à 10) | Nombre d'étiquettes proposé à chaque impression, modifiable au moment d'imprimer. L'impression de test n'en sort qu'une. |
 | Coupe automatique | Coupe le rouleau après chaque étiquette. |
@@ -163,6 +172,9 @@ Sur le poste d'impression :
 | Le modèle « %s » n'accepte pas le texte du champ « %s ». Prévenez votre administrateur. | L'objet nommé doit être un texte. |
 | L'étiqueteuse a refusé l'impression. Vérifiez le rouleau et le capot, puis recommencez. | Vérifiez le rouleau et le capot. |
 | L'aperçu du modèle « %s » a échoué. | Contrôlez le modèle dans P-touch Editor. |
+| Aucun rouleau détecté dans « %s ». Vérifiez qu'elle est allumée, qu'elle contient un rouleau et que le capot est fermé, puis relisez le rouleau. | Corrigez, puis cliquez sur l'icône à côté du rouleau. |
+| Le modèle « %s » demande le rouleau %s, mais l'étiqueteuse contient le rouleau %s. Choisissez un autre modèle ou changez le rouleau. | Choisissez un modèle non grisé, une autre étiqueteuse, ou changez le rouleau puis relisez-le. |
+| Aucun modèle actif n'est prévu pour le rouleau %s. Changez le rouleau ou prévenez votre administrateur. | Changez le rouleau, ou activez un modèle prévu pour lui. |
 | Une erreur inattendue est survenue. Rechargez la page et recommencez. | Rechargez la page. |
 | Dolibarr n'a pas renvoyé l'adresse. Rechargez la page et recommencez. | Rechargez la page ; la session a pu expirer. |
 | Aucune étiqueteuse Brother compatible n'est installée sur ce poste. | Installez le pilote de l'étiqueteuse. |
@@ -196,6 +208,8 @@ Dans Dolibarr :
 | Le modèle %s existe déjà. Confirmez son remplacement. | Confirmez, ou renommez le fichier. |
 | Ce modèle n'existe pas. | Rechargez la page. |
 | Ce modèle est celui par défaut. Choisissez-en d'abord un autre par défaut. | Changez d'abord le modèle par défaut. |
+| Ce modèle est celui par défaut du rouleau %s. Choisissez-en d'abord un autre pour ce rouleau. | Changez d'abord le modèle par défaut de ce rouleau. |
+| Un des modèles choisis n'est plus actif ou n'est pas prévu pour ce rouleau. Rechargez la page et recommencez. | Rechargez la page. |
 | Un modèle livré avec le module ne peut pas être supprimé. | Désactivez-le. |
 | Ce modèle est déjà dans sa version d'origine. | Rien à faire. |
 

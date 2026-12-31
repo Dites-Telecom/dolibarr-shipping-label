@@ -12,7 +12,8 @@ jQuery(function ($) {
 
 	const messages = config.messages;
 	const describe = (error) => Bpac.describe(error, messages);
-	const template = (name) => ({ name, url: new URL(config.templates[name], window.location.href).href });
+	const Rolls = window.ShippingLabelRolls;
+	const template = (name) => ({ name, format: config.formats[name], url: new URL(config.templates[name], window.location.href).href });
 	const escape = (text) => $('<i>').text(text).html();
 	const $state = $('#shippinglabel-state');
 
@@ -48,19 +49,14 @@ jQuery(function ($) {
 	}
 
 	onClick('.shippinglabel-preview', async (name) => {
-		const blob = await Bpac.preview({ template: template(name), data: config.sample });
-		// Drawn on a canvas: the Content-Security-Policy of Dolibarr may forbid "data:" and "blob:" images.
-		const bitmap = await createImageBitmap(blob).catch(() => { throw new Bpac.BpacError('PreviewFailed', [name]); });
-		const canvas = $('<canvas role="img">').attr({ 'aria-label': name, width: bitmap.width, height: bitmap.height })
-			.css({ maxWidth: '100%', border: '1px solid #ccc' })[0];
-		canvas.getContext('2d').drawImage(bitmap, 0, 0);
+		const canvas = await Bpac.draw({ template: template(name), data: config.sample });
 		$('<div>').append(canvas)
 			.dialog({ title: name, modal: true, width: 'auto', close() { $(this).dialog('destroy').remove(); } });
 	});
 
 	onClick('.shippinglabel-test', async (name) => {
 		await Bpac.print({
-			template: template(name), printer: config.printer, data: config.sample,
+			template: template(name), printer: config.printer, data: config.sample, rolls: config.rolls,
 			copies: 1, autoCut: config.autoCut,
 		});
 		$.jnotify(escape(messages.Sent.replace('{0}', config.printer).replace('{1}', name)), 'mesgs');
@@ -72,11 +68,13 @@ jQuery(function ($) {
 		const add = (step, icon, detail) => $list.append(
 			$('<li>').attr('data-step', step).text(`${icon} ${messages[`step_${step}`]}${detail ? ` : ${detail}` : ''}`));
 		let done = 0;
+		// Same template as in the print dialog. A failure is reported by the steps below.
+		const name = (config.byRoll && Rolls.choose(config, await Bpac.getRoll(config.printer).catch(() => 0))) || config.template;
 		try {
 			await Bpac.check({
-				template: template(config.template), printer: config.printer, data: config.sample,
+				template: template(name), printer: config.printer, data: config.sample, rolls: config.rolls,
 				autoCut: config.autoCut,
-				onStep(step) { add(step, '✔', messages.Ok); done++; },
+				onStep(step) { add(step, '✔', step === 'template' ? `${messages.Ok} (${name})` : messages.Ok); done++; },
 			});
 		} catch (error) {
 			add(steps[done], '✖', describe(error));
