@@ -188,7 +188,7 @@ class ShippingLabelContent
 	 * @param string $text Text
 	 * @return string Same lines in capitals, without accents nor punctuation
 	 */
-	private static function toPostalCapitals($text)
+	public static function toPostalCapitals($text)
 	{
 		$text = strtr($text, array('œ' => 'oe', 'Œ' => 'OE', 'æ' => 'ae', 'Æ' => 'AE'));
 		// "B.P. 18" becomes "BP 18", while any other dot separates words: "St.Martin" becomes "St Martin".

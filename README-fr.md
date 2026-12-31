@@ -48,8 +48,22 @@ Une icône d'imprimante précède l'adresse, sur ordinateur, à trois endroits :
 - **Champs obligatoires :** le nom ou la raison sociale, la voie (ou le lieu-dit ou la boîte postale), la ville, et le code postal en France et outre-mer.
 - **Département ou État :** demandé seulement pour les pays dont l'adresse le comporte, comme les États-Unis ou l'Italie.
 - **Partir d'un tiers :** le choix d'un tiers, puis d'un de ses contacts, remplit le formulaire. Tout reste modifiable et la fiche n'est pas changée. Un nouveau choix remplace toute la saisie. Seuls les tiers et les contacts que l'utilisateur peut consulter sont proposés.
-- **Lignes de l'adresse reprise :** la première ligne commençant par un chiffre devient la voie ; sans chiffre, c'est la dernière. Contrôlez la répartition avant d'imprimer.
+- **Lignes de l'adresse reprise :** la première ligne commençant par un numéro devient la voie, sauf « 2e étage » et les autres rangs ; sans chiffre, c'est la dernière. Contrôlez la répartition avant d'imprimer.
 - **Longueur :** un avertissement signale les lignes de plus de 38 caractères, sans empêcher l'impression.
+
+### Vérifier une adresse avec La Poste
+
+Dans les formulaires de création et de modification d'un tiers ou d'un contact, le lien « Vérifier l'adresse » se trouve sous le champ Adresse. Il apparaît si le pays choisi est la France et si un administrateur a [activé le contrôle d'adresse](#contrôle-dadresse).
+
+1. L'utilisateur clique sur le lien. Dolibarr affiche les adresses proches connues de La Poste, avec leur bâtiment ou leur résidence s'il est connu.
+2. Il choisit une adresse, qui remplit l'adresse, le code postal et la ville, en majuscules et sans accents comme l'écrit La Poste.
+3. Il relit l'adresse, puis enregistre la fiche comme d'habitude. Avant cela, rien n'est enregistré.
+
+- **Lignes conservées :** l'étage et les autres lignes que La Poste ne connaît pas restent en place. « Bât. A » est remplacé si La Poste écrit le même bâtiment plus complètement. Un bâtiment différent est conservé : retirez celui qui est faux.
+- **Nom :** il n'est jamais modifié.
+- **CEDEX :** le code et le libellé CEDEX remplacent le code postal et la ville.
+- **Choix :** la première adresse proposée n'est pas toujours la bonne, contrôlez surtout le numéro. La Poste corrige mal les fautes dans le nom de la rue ou de la ville.
+- **Outre-mer et étranger :** la vérification n'est pas proposée.
 
 ## Prérequis
 
@@ -110,6 +124,10 @@ Donnez le même nom Windows à l'étiqueteuse sur tous les postes : elle sera ai
 
 ## Panneau d'administration
 
+Le panneau a deux onglets : « Étiquettes » et « Contrôle d'adresse ».
+
+### Étiquettes
+
 | Réglage | Effet |
 |---|---|
 | Étiqueteuse par défaut | Nom Windows de l'étiqueteuse présélectionnée. Les étiqueteuses détectées sont proposées ; un autre nom peut être saisi. |
@@ -123,6 +141,19 @@ Donnez le même nom Windows à l'étiqueteuse sur tous les postes : elle sera ai
 L'icône « Aperçu » affiche l'étiquette sans l'imprimer. L'icône « Test » **imprime** une étiquette avec une adresse d'exemple. La colonne « Fichier » permet de télécharger un modèle, de supprimer un modèle déposé ou de rétablir un modèle livré.
 
 La détection, l'aperçu, le test et la vérification demandent b-PAC sur le poste. Les réglages s'enregistrent sans lui.
+
+### Contrôle d'adresse
+
+| Réglage | Effet |
+|---|---|
+| Activer le contrôle d'adresse | Désactivé au départ. Affiche « Vérifier l'adresse » dans les formulaires des tiers et des contacts, si une clé est enregistrée. Le désactiver conserve la clé. |
+| Clé de l'API La Poste | Clé qui identifie votre société auprès de La Poste. Dolibarr la chiffre dans sa base, et le panneau ne l'affiche plus ensuite. |
+
+Pour obtenir une clé, créez un Compte Pro La Poste, puis souscrivez à une offre de [ControlAdresse](https://developer.laposte.fr/catalog-apis/controladresse@latest). Fin 2026, l'offre « Freemium » est gratuite jusqu'à 2 000 appels par an. Une vérification en utilise un pour la recherche et un pour l'adresse choisie : comptez environ 1 000 vérifications par an.
+
+Le serveur Dolibarr appelle lui-même `https://api.laposte.fr` : autorisez cette sortie dans son pare-feu. Le proxy réglé dans Dolibarr est utilisé.
+
+**Données transmises :** la rue, le bâtiment, le code postal et la ville, à chaque clic. Le nom de la fiche n'est jamais envoyé, ni les autres lignes, comme « chez M. Dupont ». Si aucune ligne ne commence par un numéro, la dernière est prise pour la rue et envoyée. L'adresse d'un particulier reste une donnée personnelle : mentionnez cet envoi à La Poste dans votre registre des traitements. Le module n'écrit ni l'adresse ni la clé dans les journaux.
 
 ## Modèles d'étiquette
 
@@ -190,6 +221,13 @@ Dans Dolibarr :
 |---|---|
 | Vous n'avez pas accès à cette expédition. | Demandez le droit de lire les expéditions. |
 | Vous n'avez pas accès à cette fiche. | Demandez le droit de lire ce tiers ou ses contacts. |
+| Vous n'avez pas le droit de vérifier une adresse, ou le contrôle d'adresse est désactivé. | Demandez le droit de créer ou de modifier les tiers ou les contacts. Si vous l'avez, le contrôle d'adresse a été désactivé : rechargez la page. |
+| Remplissez l'adresse, et le code postal ou la ville, avant de vérifier. | La recherche a besoin d'une rue ou d'un lieu-dit, et d'un code postal ou d'une ville. |
+| La Poste refuse la clé du contrôle d'adresse. Prévenez votre administrateur. | Enregistrez une clé valable dans l'onglet « Contrôle d'adresse » du panneau. |
+| La Poste refuse la demande : le nombre d'appels autorisés est dépassé, ou la clé ne donne pas accès à ControlAdresse. Prévenez votre administrateur. | Consultez votre consommation et votre offre sur developer.laposte.fr. |
+| Le service d'adresses de La Poste est indisponible. Réessayez plus tard, ou enregistrez la fiche sans vérifier. | Si l'erreur persiste, vérifiez que le serveur accède à `https://api.laposte.fr`. Les journaux de Dolibarr donnent le code de l'erreur. |
+| Cette proposition n'est plus valable. Relancez la vérification. | La Poste ne garde ses propositions qu'un temps limité. |
+| La clé ne doit contenir ni espace, ni accent, et 255 caractères au plus. | Copiez de nouveau la clé depuis developer.laposte.fr, sans texte autour. |
 | L'adresse de cette fiche n'a ni rue ni ville. Complétez-la avant d'imprimer. | Complétez l'adresse du tiers ou du contact. |
 | Complétez le champ « %s ». | Remplissez le champ cité de l'adresse libre. |
 | La demande n'est pas valide. Rechargez la page et recommencez. | Rechargez la page. |

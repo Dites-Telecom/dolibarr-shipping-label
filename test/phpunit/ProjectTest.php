@@ -59,7 +59,7 @@ final class ProjectTest extends TestCase
 	{
 		$readme = file_get_contents(self::ROOT.'/'.$file);
 		$notErrors = array('Searching', 'Printing', 'Print', 'Cancel', 'Sent', 'Roll', 'RollReading', 'RollNone', 'RollOther', 'ChooseTemplate', 'PreviewLoading');
-		$settings = array('DefaultPrinter', 'Upload', 'Copies', 'AutoCut', 'ByRoll');
+		$settings = array('DefaultPrinter', 'Upload', 'Copies', 'AutoCut', 'ByRoll', 'VerifyEnable', 'VerifyKey');
 		foreach ($this->translations($lang) as $key => $text) {
 			$isError = preg_match('/^ShippingLabel(Error|Js)(.+)$/', $key, $match) && !in_array($match[2], $notErrors);
 			if ($isError || in_array(substr($key, strlen('ShippingLabel')), $settings)) {

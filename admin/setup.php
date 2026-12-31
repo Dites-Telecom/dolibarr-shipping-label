@@ -4,7 +4,7 @@
  */
 
 /**
- * Setup page of the module: printer, label templates and print options.
+ * Setup page of the module, first tab: printer, label templates and print options.
  */
 
 if (!defined('CSRFCHECK_WITH_TOKEN')) {
@@ -172,6 +172,7 @@ llxHeader('', $langs->trans('ShippingLabelSetup'), '', '', 0, 0, '', '', '', 'mo
 $back = '<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.img_picto($langs->trans('BackToModuleList'), 'back', 'class="pictofixedwidth"');
 $back .= '<span class="hideonsmartphone">'.$langs->trans('BackToModuleList').'</span></a>';
 print load_fiche_titre($langs->trans('ShippingLabelSetup'), $back, 'title_setup');
+print dol_get_fiche_head(shippinglabel_admin_tabs(), 'labels', '', -1);
 
 if (in_array($action, array('restore', 'delete'), true) && isset($list[$value])) {
 	print $form->formconfirm(
@@ -311,6 +312,7 @@ print '</table></div>';
 print '<div class="center"><input type="submit" class="button" value="'.dol_escape_htmltag($langs->transnoentities('Save')).'"></div></form>';
 
 print '</div>';
+print dol_get_fiche_end();
 print shippinglabel_scripts(array('rolls.js', 'bpac_client.js', 'setup.js'));
 
 llxFooter();

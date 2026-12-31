@@ -31,6 +31,7 @@ final class HttpTest extends TestCase
 			'external' => self::login(0, true, $company->id, self::SALES),
 			'sales' => self::login(0, false, 0, self::SALES),
 			'nocontact' => self::login(0, false, 0, array(array('societe', 'lire'), array('societe', 'client'))),
+			'editor' => self::login(0, false, 0, array(array('societe', 'lire'), array('societe', 'client'), array('societe', 'creer'), array('societe', 'contact'))),
 			// Only sees their own customers
 			'limited' => self::login(0, false, 0, array(array('expedition', 'lire'), array('societe', 'lire'), array('societe', 'contact')), self::$limitedId),
 		);
@@ -127,13 +128,13 @@ final class HttpTest extends TestCase
 	}
 
 	/** Sends an action of the setup page, with the token of the page. */
-	private static function submit(array $fields, bool $token = true, string $profile = 'admin'): string
+	private static function submit(array $fields, bool $token = true, string $profile = 'admin', string $tab = 'setup'): string
 	{
-		$page = self::as($profile, self::MODULE.'/admin/setup.php')['body'];
+		$page = self::as($profile, self::MODULE.'/admin/'.$tab.'.php')['body'];
 		if ($token && preg_match('/name="token" value="([^"]+)"/', $page, $match)) {
 			$fields['token'] = $match[1];
 		}
-		return html_entity_decode(self::as($profile, self::MODULE.'/admin/setup.php', $fields)['body'], ENT_QUOTES);
+		return html_entity_decode(self::as($profile, self::MODULE.'/admin/'.$tab.'.php', $fields)['body'], ENT_QUOTES);
 	}
 
 	/** Reads a constant again from the database. */
@@ -699,5 +700,199 @@ final class HttpTest extends TestCase
 		self::submit(array('action' => 'confirm_delete', 'value' => 'Perso', 'confirm' => 'yes'));
 		$this->assertSame(404, self::request('', self::MODULE.'/public/template.php/1/Perso.lbx')['status']);
 		unlink($source);
+	}
+
+	/** Sets the address check without the setup page. */
+	private static function setAddressCheck(bool $enabled, string $key = ''): void
+	{
+		global $conf, $db;
+		dolibarr_set_const($db, 'SHIPPINGLABEL_ADDRESS_CHECK', $enabled ? '1' : '0', 'chaine', 0, '', $conf->entity);
+		dolibarr_del_const($db, 'SHIPPINGLABEL_LAPOSTE_KEY', $conf->entity);
+		if ($key !== '') {
+			dolibarr_set_const($db, 'SHIPPINGLABEL_LAPOSTE_KEY', $key, 'chaine', 0, '', $conf->entity);
+		}
+	}
+
+	private static function verify(string $profile, array $fields = array(), ?string $token = null): array
+	{
+		if ($token === null) {
+			preg_match('/name="anti-csrf-currenttoken" content="([^"]+)"/', self::as($profile, '/user/card.php')['body'], $match);
+			$token = $match[1] ?? '';
+		}
+		$reply = self::as($profile, self::MODULE.'/ajax/verify.php', $fields + array('token' => $token, 'address' => '12 rue du Secret', 'zipcode' => '69002', 'town' => 'Lyon'));
+		return array('status' => $reply['status'], 'json' => json_decode($reply['body'], true));
+	}
+
+	public function testSetupTabs(): void
+	{
+		foreach (array('setup' => 'shippinglabel-setup', 'address' => 'shippinglabel-address-setup') as $tab => $id) {
+			$page = self::as('admin', self::MODULE.'/admin/'.$tab.'.php')['body'];
+			$this->assertStringContainsString('id="'.$id.'"', $page);
+			$this->assertStringContainsString('/admin/setup.php"', $page);
+			$this->assertStringContainsString('/admin/address.php"', $page);
+			$this->assertStringNotContainsString('ShippingLabel', preg_replace('/<script.*?<\/script>|data-config="[^"]*"/s', '', $page), 'Missing translation');
+		}
+	}
+
+	public function testAddressCheckSettings(): void
+	{
+		global $db;
+		self::setAddressCheck(false);
+		$key = 'aB3+/'.bin2hex(random_bytes(16)).'==';
+		try {
+			$url = self::MODULE.'/admin/address.php';
+			$toggle = static function (string $value) use ($url): string {
+				preg_match('/action=setenabled&token=([0-9a-f]+)&value='.$value.'"/', self::as('admin', $url)['body'], $match);
+				self::assertNotEmpty($match, 'Switch to '.$value);
+				return html_entity_decode(self::as('admin', $url.'?action=setenabled&value='.$value.'&token='.$match[1])['body'], ENT_QUOTES);
+			};
+			$this->assertStringContainsString('Aucune clé n\'est enregistrée', $toggle('1'));
+			$this->assertSame('1', self::constant('SHIPPINGLABEL_ADDRESS_CHECK'));
+
+			$page = self::submit(array('action' => 'setkey', 'laposte_key' => ' '.$key.' '), true, 'admin', 'address');
+			$this->assertStringContainsString('Une clé est enregistrée', $page);
+			$this->assertStringNotContainsString($key, $page);
+			$this->assertSame($key, self::constant('SHIPPINGLABEL_LAPOSTE_KEY'));
+			$row = $db->fetch_object($db->query('SELECT value FROM '.MAIN_DB_PREFIX."const WHERE name = 'SHIPPINGLABEL_LAPOSTE_KEY'"));
+			$this->assertStringStartsWith('dolcrypt:', $row->value);
+			$this->assertStringNotContainsString($key, $row->value);
+
+			self::submit(array('action' => 'setkey', 'laposte_key' => ''), true, 'admin', 'address');
+			$this->assertSame($key, self::constant('SHIPPINGLABEL_LAPOSTE_KEY'));
+			foreach (array('two words', "a\r\nX-Injected: 1", 'clé', str_repeat('a', 256)) as $wrong) {
+				$this->assertStringContainsString('ni espace, ni accent', self::submit(array('action' => 'setkey', 'laposte_key' => $wrong), true, 'admin', 'address'));
+				$this->assertSame($key, self::constant('SHIPPINGLABEL_LAPOSTE_KEY'));
+			}
+			$toggle('0');
+			$this->assertSame(array('0', $key), array(self::constant('SHIPPINGLABEL_ADDRESS_CHECK'), self::constant('SHIPPINGLABEL_LAPOSTE_KEY')));
+
+			// Without a token, with a wrong one, and by somebody else
+			self::submit(array('action' => 'setkey', 'laposte_key' => 'pirate'), false, 'admin', 'address');
+			self::as('admin', $url.'?action=setenabled&value=1');
+			self::as('admin', $url.'?action=setenabled&value=1&token=wrong');
+			self::as('admin', $url.'?action=delkey');
+			foreach (array('editor', 'external') as $profile) {
+				preg_match('/name="token" value="([^"]+)"|token=([0-9a-f]{20,})/', self::as($profile, '/user/card.php')['body'], $match);
+				$token = end($match);
+				$this->assertNotEmpty($token);
+				foreach (array('setenabled', 'setkey', 'delkey') as $action) {
+					$body = self::as($profile, $url, array('action' => $action, 'token' => $token, 'value' => '1', 'laposte_key' => 'pirate'))['body'];
+					$this->assertStringNotContainsString('shippinglabel-address-setup', $body);
+				}
+			}
+			$this->assertSame(array('0', $key), array(self::constant('SHIPPINGLABEL_ADDRESS_CHECK'), self::constant('SHIPPINGLABEL_LAPOSTE_KEY')));
+
+			preg_match('/action=delkey&token=([0-9a-f]+)/', self::as('admin', $url)['body'], $match);
+			$this->assertStringContainsString('Clé retirée', html_entity_decode(self::as('admin', $url.'?action=delkey&token='.$match[1])['body'], ENT_QUOTES));
+			$this->assertSame('', self::constant('SHIPPINGLABEL_LAPOSTE_KEY'));
+		} finally {
+			self::setAddressCheck(false);
+		}
+	}
+
+	public function testVerificationInTheForms(): void
+	{
+		$company = Fixtures::company();
+		$contact = Fixtures::contact($company);
+		$forms = array(
+			'/societe/card.php?action=create', '/societe/card.php?action=edit&socid='.$company->id,
+			'/contact/card.php?action=create', '/contact/card.php?action=create&socid='.$company->id, '/contact/card.php?action=edit&id='.$contact->id,
+		);
+		$block = 'id="shippinglabel-verify"';
+		$key = 'test'.bin2hex(random_bytes(16));
+		try {
+			self::setAddressCheck(true, $key);
+			foreach ($forms as $form) {
+				$page = self::as('editor', $form)['body'];
+				$this->assertSame(1, substr_count($page, $block), $form);
+				$this->assertStringContainsString('verify_address.js', $page);
+				foreach (array('<textarea', 'id="address"', 'id="zipcode"', 'id="town"', 'id="selectcountry_id"') as $field) {
+					$this->assertStringContainsString($field, $page, $form);
+				}
+				$this->assertStringNotContainsString($key, $page);
+				preg_match('/id="shippinglabel-verify"[^>]*data-config="([^"]*)"/', $page, $match);
+				$this->assertSame(1, json_decode(html_entity_decode($match[1], ENT_QUOTES), true)['france']);
+			}
+			// Shown again after an error
+			preg_match('/name="token" value="([^"]+)"/', self::as('editor', $forms[0])['body'], $match);
+			foreach (array(
+				'/societe/card.php' => array('action' => 'add', 'name' => ''),
+				'/societe/card.php?socid='.$company->id => array('action' => 'update', 'name' => '', 'socid' => $company->id),
+				'/contact/card.php' => array('action' => 'add', 'lastname' => ''),
+				'/contact/card.php?id='.$contact->id => array('action' => 'update', 'lastname' => '', 'id' => $contact->id),
+			) as $path => $fields) {
+				$page = self::as('editor', $path, $fields + array('token' => $match[1], 'address' => '1 rue Sala', 'country_id' => '1'))['body'];
+				$this->assertStringContainsString($block, $page, $path);
+			}
+
+			foreach (array('/societe/card.php?socid='.$company->id, '/contact/card.php?id='.$contact->id, '/societe/contact.php?id='.$company->id) as $card) {
+				$this->assertStringNotContainsString($block, self::as('editor', $card)['body'], $card);
+			}
+			$this->assertStringNotContainsString($block, self::as('nocontact', $forms[1])['body']);
+			foreach (array(array(false, $key), array(true, '')) as $settings) {
+				self::setAddressCheck(...$settings);
+				foreach ($forms as $form) {
+					$this->assertStringNotContainsString($block, self::as('editor', $form)['body'], $form);
+				}
+			}
+		} finally {
+			self::setAddressCheck(false);
+		}
+	}
+
+	public function testVerificationAccessAndLogs(): void
+	{
+		global $conf, $db;
+		$log = DOL_DATA_ROOT.'/shippinglabel-test.log';
+		$key = 'test'.bin2hex(random_bytes(16));
+		$constants = array(
+			// Nothing listens there: La Poste is never called
+			'MAIN_PROXY_USE' => '1', 'MAIN_PROXY_HOST' => '127.0.0.1', 'MAIN_PROXY_PORT' => '9',
+			'SYSLOG_HANDLERS' => '["mod_syslog_file"]', 'SYSLOG_LEVEL' => '7', 'SYSLOG_FILE' => $log,
+		);
+		$calls = static fn (): int => substr_count(is_file($log) ? file_get_contents($log) : '', 'ControlAdresse cannot be reached');
+		try {
+			activateModule('modSyslog');
+			foreach ($constants as $name => $value) {
+				dolibarr_set_const($db, $name, $value, 'chaine', 0, '', 0);
+			}
+			self::setAddressCheck(true, $key);
+
+			foreach (array('nocontact', 'reader', 'external') as $profile) {
+				$this->assertSame(403, self::verify($profile)['status'], $profile);
+			}
+			$this->assertNotSame(200, self::verify('editor', array(), '')['status']);
+			$this->assertNotSame(200, self::verify('editor', array(), 'wrong')['status']);
+			$this->assertSame(400, self::as('editor', self::MODULE.'/ajax/verify.php?address=x&zipcode=69002')['status']);
+			$anonymous = self::request(tempnam(sys_get_temp_dir(), 'c'), self::MODULE.'/ajax/verify.php');
+			$this->assertStringContainsString('name="password"', $anonymous['body']);
+			$incomplete = self::verify('editor', array('address' => ''));
+			$this->assertSame(422, $incomplete['status']);
+			$this->assertStringStartsWith('Remplissez l\'adresse', $incomplete['json']['error']);
+			self::setAddressCheck(false, $key);
+			$this->assertSame(403, self::verify('editor')['status']);
+			$this->assertSame(0, $calls());
+
+			self::setAddressCheck(true, $key);
+			foreach (array(array(), array('code' => '3184213503')) as $i => $fields) {
+				$reply = self::verify('editor', $fields);
+				$this->assertSame(422, $reply['status']);
+				$this->assertStringContainsString('indisponible', $reply['json']['error']);
+				$this->assertSame($i + 1, $calls());
+			}
+			$logs = file_get_contents($log);
+			$this->assertStringContainsString('/ajax/verify.php', $logs);
+			$this->assertStringNotContainsString($key, $logs);
+			$this->assertStringNotContainsStringIgnoringCase('rue du Secret', $logs);
+			$this->assertStringNotContainsStringIgnoringCase('rue%20du%20Secret', $logs);
+		} finally {
+			foreach (array_keys($constants) as $name) {
+				dolibarr_del_const($db, $name, 0);
+			}
+			unActivateModule('modSyslog');
+			self::setAddressCheck(false);
+			$conf->setValues($db);
+			@unlink($log);
+		}
 	}
 }

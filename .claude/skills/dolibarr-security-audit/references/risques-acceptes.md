@@ -49,3 +49,19 @@ Une entrée ne vaut que si le code correspond toujours à sa description. Sinon,
 - **Raison de l'accepter :** le README demande d'installer l'archive ZIP, qui ne contient aucun de ces fichiers.
 - **Décidé par, le :** le mainteneur, 2026-12-30
 - **À revoir si :** l'archive contient un de ces fichiers, le README propose une autre installation, ou le dépôt contient un secret.
+
+### Dernière ligne de l'adresse transmise à La Poste
+
+- **Code concerné :** `findStreet()` dans `class/shippinglabeladdress.class.php` et `search()` dans `class/shippinglabellaposte.class.php`
+- **Risque :** si aucune ligne de l'adresse ne commence par un numéro, la dernière est prise pour la rue et envoyée à La Poste, même si elle nomme une personne, comme « chez M. Dupont ».
+- **Raison de l'accepter :** cette règle permet de vérifier les lieux-dits, l'envoi n'a lieu qu'après un clic, et le README le signale.
+- **Décidé par, le :** le mainteneur, 2026-12-31
+- **À revoir si :** d'autres lignes ou le nom de la fiche sont envoyés, la vérification devient automatique, ou le README ne le signale plus.
+
+### Vérifications d'adresse sans limite par utilisateur
+
+- **Code concerné :** `ajax/verify.php`
+- **Risque :** un utilisateur interne qui peut créer des tiers ou des contacts peut épuiser le quota de La Poste, faire facturer des appels sur une offre payante, ou occuper des processus PHP jusqu'à 10 secondes chacun.
+- **Raison de l'accepter :** seuls des utilisateurs internes, qui peuvent déjà modifier les fiches, y ont accès, et aucune donnée n'est exposée.
+- **Décidé par, le :** le mainteneur, 2026-12-31
+- **À revoir si :** la vérification s'ouvre à d'autres utilisateurs, ou devient automatique.
