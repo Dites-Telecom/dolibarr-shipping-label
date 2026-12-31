@@ -27,7 +27,26 @@ ShippingLabelBuilding = Building, residence
 ShippingLabelStreet = Number and street
 ShippingLabelPlace = Locality, PO box
 
+# Address check
+ShippingLabelVerify = Check the address
+ShippingLabelVerifySearching = Searching for the address…
+ShippingLabelVerifyChoose = Choose the address to use:
+ShippingLabelVerifyNone = La Poste does not recognize this address. Check the street, the zip code and the town. You can still save the record.
+ShippingLabelVerifyMany = Address poorly recognized: check the street, the zip code and the town. Close addresses:
+ShippingLabelVerifyFilled = Address filled in. Read it again, then save the record.
+ShippingLabelVerifyServer = Dolibarr could not check the address. Reload the page and try again.
+ShippingLabelVerifyEnable = Enable the address check
+ShippingLabelVerifyEnableHelp = A link "Check the address" appears under the address in the forms of third parties and contacts in France. The street, the building, the zip code and the town are sent to La Poste, without the name.
+ShippingLabelVerifyKey = Key of the La Poste API
+ShippingLabelVerifyKeyHelp = Get a key by subscribing to a <a href="%s" target="_blank" rel="noopener noreferrer">ControlAdresse</a> plan. The free plan is limited to 2,000 calls a year; one check uses two.
+ShippingLabelVerifyKeySaved = A key is saved. Leave the field empty to keep it.
+ShippingLabelVerifyKeyMissing = No key is saved: the link does not appear in the forms.
+ShippingLabelVerifyKeyRemove = Remove the key
+ShippingLabelVerifyKeyRemoved = Key removed
+
 # Setup page
+ShippingLabelTabLabels = Labels
+ShippingLabelTabAddress = Address check
 ShippingLabelDefaultPrinter = Default label printer
 ShippingLabelState = Status seen from this computer
 ShippingLabelOnline = Installed and online
@@ -104,6 +123,13 @@ ShippingLabelErrorIsRollDefault = This is the default template of roll %s. Choos
 ShippingLabelErrorRollDefault = One of the chosen templates is no longer enabled or is not made for this roll. Reload the page and try again.
 ShippingLabelErrorShipped = A template shipped with the module cannot be deleted.
 ShippingLabelErrorNotModified = This template is already in its original version.
+ShippingLabelErrorVerifyDenied = You are not allowed to check an address, or the address check is disabled.
+ShippingLabelErrorVerifyIncomplete = Fill in the address, and the zip code or the town, before checking.
+ShippingLabelErrorVerifyKey = La Poste refuses the key of the address check. Tell your administrator.
+ShippingLabelErrorVerifyQuota = La Poste refuses the request: the number of calls allowed is exceeded, or the key does not give access to ControlAdresse. Tell your administrator.
+ShippingLabelErrorVerifyUnavailable = The address service of La Poste is unavailable. Try again later, or save the record without checking.
+ShippingLabelErrorVerifyExpired = This address is no longer valid. Check the address again.
+ShippingLabelErrorVerifyKeyFormat = The key must have no space and no accent, and 255 characters at most.
 
 # Texts used by JavaScript
 ShippingLabelJsNoExtension = The Brother b-PAC extension was not found. Install it in this browser, then reload the page.

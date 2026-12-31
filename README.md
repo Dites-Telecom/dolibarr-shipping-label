@@ -48,8 +48,22 @@ On a computer, a printer icon precedes the address in three places: the card of 
 - **Required fields:** the last name or company name, the street (or the locality or PO box), the town, and the postal code in France and its overseas territories.
 - **State or province:** only asked for countries whose addresses include it, such as the United States or Italy.
 - **Start from a third party:** choosing a third party, then one of its contacts, fills in the form. Everything can still be changed, and the record is not modified. A new choice replaces everything typed in. Only the third parties and contacts that the user can read are offered.
-- **Lines of the address taken over:** the first line starting with a digit becomes the street; if there is none, it is the last line. Check how the lines were split before printing.
+- **Lines of the address taken over:** the first line starting with a number becomes the street, except "2e étage" and other ordinals; if there is none, it is the last line. Check how the lines were split before printing.
 - **Length:** a warning reports lines longer than 38 characters, without preventing printing.
+
+### Check an address with La Poste
+
+In the forms that create or modify a third party or a contact, the link "Check the address" is under the Address field. It appears if the chosen country is France and if an administrator has [enabled the address check](#address-check).
+
+1. The user clicks the link. Dolibarr shows the close addresses known by La Poste, the French postal service, with their building or residence if it is known.
+2. They choose an address, which fills in the address, the zip code and the town, in capitals and without accents as La Poste writes them.
+3. They read the address again, then save the record as usual. Nothing is saved before that.
+
+- **Lines kept:** the floor and the other lines that La Poste does not know stay in place. "Bât. A" is replaced if La Poste writes the same building more fully. A different building is kept: remove the wrong one.
+- **Name:** it is never changed.
+- **CEDEX:** the CEDEX code and town replace the zip code and the town.
+- **Choice:** the first address is not always the right one, check the number above all. La Poste is not good at correcting mistakes in the name of the street or of the town.
+- **Overseas territories and other countries:** the check is not offered.
 
 ## Requirements
 
@@ -110,6 +124,10 @@ Give the label printer the same Windows name on every computer, so that it is se
 
 ## Setup page
 
+The page has two tabs: "Labels" and "Address check".
+
+### Labels
+
 | Setting | Effect |
 |---|---|
 | Default label printer | Windows name of the label printer selected at first. The label printers found are suggested; another name can be typed. |
@@ -123,6 +141,19 @@ Give the label printer the same Windows name on every computer, so that it is se
 The "Preview" icon shows the label without printing it. The "Test" icon **prints** a label with a sample address. In the "File" column, you can download a template, delete an uploaded template or restore a shipped one.
 
 Detection, preview, test and check need b-PAC on the computer. Settings can be saved without it.
+
+### Address check
+
+| Setting | Effect |
+|---|---|
+| Enable the address check | Disabled at first. Shows "Check the address" in the forms of third parties and contacts, if a key is saved. Disabling it keeps the key. |
+| Key of the La Poste API | Key that identifies your company to La Poste. Dolibarr encrypts it in its database, and the page never shows it afterwards. |
+
+To get a key, create a "Compte Pro La Poste" account, then subscribe to a [ControlAdresse](https://developer.laposte.fr/catalog-apis/controladresse@latest) plan. At the end of 2026, the "Freemium" plan is free up to 2,000 calls a year. A check uses one for the search and one for the chosen address: count on about 1,000 checks a year.
+
+The Dolibarr server calls `https://api.laposte.fr` itself: allow it in its firewall. The proxy set up in Dolibarr is used.
+
+**Data sent:** the street, the building, the zip code and the town, at each click. The name of the record is never sent, nor are the other lines, such as "chez M. Dupont". If no line starts with a number, the last one is taken for the street and sent. The address of an individual is still personal data: mention that it is sent to La Poste in your record of processing activities. The module writes neither the address nor the key in the logs.
 
 ## Label templates
 
@@ -190,6 +221,13 @@ In Dolibarr:
 |---|---|
 | You do not have access to this shipment. | Ask for the permission to read shipments. |
 | You do not have access to this record. | Ask for the permission to read this third party or its contacts. |
+| You are not allowed to check an address, or the address check is disabled. | Ask for the permission to create or modify third parties or contacts. If you have it, the address check has been disabled: reload the page. |
+| Fill in the address, and the zip code or the town, before checking. | The search needs a street or a locality, and a zip code or a town. |
+| La Poste refuses the key of the address check. Tell your administrator. | Save a valid key in the "Address check" tab of the setup page. |
+| La Poste refuses the request: the number of calls allowed is exceeded, or the key does not give access to ControlAdresse. Tell your administrator. | See your usage and your plan on developer.laposte.fr. |
+| The address service of La Poste is unavailable. Try again later, or save the record without checking. | If the error persists, check that the server can reach `https://api.laposte.fr`. The Dolibarr logs give the error code. |
+| This address is no longer valid. Check the address again. | La Poste only keeps its addresses for a limited time. |
+| The key must have no space and no accent, and 255 characters at most. | Copy the key again from developer.laposte.fr, without any text around it. |
 | The address of this record has neither street nor town. Complete it before printing. | Complete the address of the third party or contact. |
 | Fill in the field "%s". | Fill in the field of the address that the message names. |
 | The request is not valid. Reload the page and try again. | Reload the page. |

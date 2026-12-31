@@ -113,6 +113,21 @@ class ShippingLabelAddress
 	}
 
 	/**
+	 * @param string[] $lines Lines of an address, without any blank one
+	 * @return int Index of the line of the street: the first one that starts with a number, but not with an
+	 *             ordinal such as "2e étage", otherwise the last one
+	 */
+	public static function findStreet($lines)
+	{
+		foreach ($lines as $i => $line) {
+			if (preg_match('/^\d/', $line) && !preg_match('/^\d+\s?(?:er|[eè]re|e|[eè]me|nde?)\b/iu', $line)) {
+				return $i;
+			}
+		}
+		return max(0, count($lines) - 1);
+	}
+
+	/**
 	 * Shares the lines of an address between the fields of the form, without losing any.
 	 *
 	 * @param string $address   Address as saved by Dolibarr
@@ -122,13 +137,7 @@ class ShippingLabelAddress
 	public static function split($address, $isCompany)
 	{
 		$lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', $address)), 'strlen'));
-		$street = max(0, count($lines) - 1);
-		foreach ($lines as $i => $line) {
-			if (preg_match('/^\d/', $line)) {
-				$street = $i;
-				break;
-			}
-		}
+		$street = self::findStreet($lines);
 		$above = array_slice($lines, 0, $street);
 		$building = $isCompany ? implode(' ', $above) : (string) array_pop($above);
 		return array(

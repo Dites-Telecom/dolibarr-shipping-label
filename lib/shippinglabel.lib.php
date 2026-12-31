@@ -41,6 +41,21 @@ function shippinglabel_template_url($name)
 }
 
 /**
+ * Tabs of the setup pages, for dol_get_fiche_head().
+ *
+ * @return array<int,array{0:string,1:string,2:string}> Address, title and code of each tab
+ */
+function shippinglabel_admin_tabs()
+{
+	global $langs;
+
+	return array(
+		array(dol_buildpath('/shippinglabel/admin/setup.php', 1), $langs->trans('ShippingLabelTabLabels'), 'labels'),
+		array(dol_buildpath('/shippinglabel/admin/address.php', 1), $langs->trans('ShippingLabelTabAddress'), 'address'),
+	);
+}
+
+/**
  * Script tags of the module.
  *
  * @param string[] $files Files of the js directory

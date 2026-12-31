@@ -23,6 +23,9 @@ class ActionsShippinglabel extends CommonHookActions
 	/** @var bool True once the dialog is printed */
 	private static $dialogDone = false;
 
+	/** @var bool True once the address check is printed */
+	private static $verifyDone = false;
+
 	/**
 	 * @param DoliDB $db Database handler
 	 */
@@ -101,7 +104,7 @@ class ActionsShippinglabel extends CommonHookActions
 	}
 
 	/**
-	 * Adds the dialog of the icons at the bottom of the page.
+	 * Adds the dialog of the icons, or the address check of the forms, at the bottom of the page.
 	 *
 	 * @param array<string,mixed> $parameters  Hook parameters
 	 * @param ?CommonObject       $object      Unused
@@ -111,14 +114,53 @@ class ActionsShippinglabel extends CommonHookActions
 	 */
 	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
 	{
-		global $langs;
+		global $langs, $user;
 
+		if (!self::$verifyDone && in_array($action, array('create', 'edit'), true) && empty($user->socid)) {
+			$contexts = explode(':', $parameters['context']);
+			if ((in_array('thirdpartycard', $contexts, true) && $user->hasRight('societe', 'creer'))
+				|| (in_array('contactcard', $contexts, true) && $user->hasRight('societe', 'contact', 'creer'))) {
+				self::$verifyDone = true;
+				print $this->getVerification();
+			}
+		}
 		if (self::$icons && !self::$dialogDone && $this->isAddressPage($parameters)) {
 			self::$dialogDone = true;
 			$langs->load('shippinglabel@shippinglabel');
 			print $this->getDialog('ShippingLabelPrintAddress');	// Dolibarr does not print the result of this hook
 		}
 		return 0;
+	}
+
+	/**
+	 * @return string HTML of the address check, that js/verify_address.js moves under the address. Empty if it is not available.
+	 */
+	private function getVerification()
+	{
+		global $langs;
+
+		require_once __DIR__.'/shippinglabellaposte.class.php';
+		if (!ShippingLabelLaPoste::isAvailable()) {
+			return '';
+		}
+		dol_include_once('/shippinglabel/lib/shippinglabel.lib.php');
+		$langs->load('shippinglabel@shippinglabel');
+		$messages = array();
+		foreach (array('Searching', 'Choose', 'None', 'Many', 'Filled', 'Server') as $name) {
+			$messages[$name] = $langs->transnoentities('ShippingLabelVerify'.$name);
+		}
+		$config = array(
+			'url' => dol_buildpath('/shippinglabel/ajax/verify.php', 1),
+			'token' => currentToken(),	// The token of ajax/verify.php, which does not renew it
+			'france' => (int) dol_getIdFromCode($this->db, 'FR', 'c_country', 'code', 'rowid'),
+			'max' => ShippingLabelLaPoste::MAX_RESULTS,
+			'messages' => $messages,
+		);
+		$html = '<div id="shippinglabel-verify" style="display: none" data-config="'.htmlspecialchars(json_encode($config), ENT_QUOTES).'">';
+		$html .= '<a href="#" id="shippinglabel-verify-open">'.img_picto('', 'search', 'class="pictofixedwidth"').$langs->trans('ShippingLabelVerify').'</a>';
+		$html .= '<div id="shippinglabel-verify-message" role="status" aria-live="polite"></div>';
+		$html .= '<ul id="shippinglabel-verify-list" style="display: none; list-style: none; margin: 0; padding: 0; max-height: 15em; overflow: auto"></ul></div>';
+		return $html.shippinglabel_scripts(array('verify_address.js'));
 	}
 
 	/**

@@ -27,7 +27,26 @@ ShippingLabelBuilding = Bâtiment, résidence
 ShippingLabelStreet = Numéro et voie
 ShippingLabelPlace = Lieu-dit, boîte postale
 
+# Address check
+ShippingLabelVerify = Vérifier l'adresse
+ShippingLabelVerifySearching = Recherche de l'adresse…
+ShippingLabelVerifyChoose = Choisissez l'adresse à reprendre :
+ShippingLabelVerifyNone = La Poste ne reconnaît pas cette adresse. Contrôlez la rue, le code postal et la ville. Vous pouvez tout de même enregistrer la fiche.
+ShippingLabelVerifyMany = Adresse mal reconnue : contrôlez la rue, le code postal et la ville. Adresses proches :
+ShippingLabelVerifyFilled = Adresse remplie. Relisez-la, puis enregistrez la fiche.
+ShippingLabelVerifyServer = Dolibarr n'a pas pu vérifier l'adresse. Rechargez la page et recommencez.
+ShippingLabelVerifyEnable = Activer le contrôle d'adresse
+ShippingLabelVerifyEnableHelp = Un lien « Vérifier l'adresse » apparaît sous l'adresse dans les formulaires des tiers et des contacts en France. La rue, le bâtiment, le code postal et la ville sont transmis à La Poste, sans le nom.
+ShippingLabelVerifyKey = Clé de l'API La Poste
+ShippingLabelVerifyKeyHelp = Obtenez une clé en souscrivant à une offre de <a href="%s" target="_blank" rel="noopener noreferrer">ControlAdresse</a>. L'offre gratuite est limitée à 2 000 appels par an ; une vérification en utilise deux.
+ShippingLabelVerifyKeySaved = Une clé est enregistrée. Laissez le champ vide pour la garder.
+ShippingLabelVerifyKeyMissing = Aucune clé n'est enregistrée : le lien n'apparaît pas dans les formulaires.
+ShippingLabelVerifyKeyRemove = Retirer la clé
+ShippingLabelVerifyKeyRemoved = Clé retirée
+
 # Setup page
+ShippingLabelTabLabels = Étiquettes
+ShippingLabelTabAddress = Contrôle d'adresse
 ShippingLabelDefaultPrinter = Étiqueteuse par défaut
 ShippingLabelState = État vu depuis ce poste
 ShippingLabelOnline = Installée et en ligne
@@ -104,6 +123,13 @@ ShippingLabelErrorIsRollDefault = Ce modèle est celui par défaut du rouleau %s
 ShippingLabelErrorRollDefault = Un des modèles choisis n'est plus actif ou n'est pas prévu pour ce rouleau. Rechargez la page et recommencez.
 ShippingLabelErrorShipped = Un modèle livré avec le module ne peut pas être supprimé.
 ShippingLabelErrorNotModified = Ce modèle est déjà dans sa version d'origine.
+ShippingLabelErrorVerifyDenied = Vous n'avez pas le droit de vérifier une adresse, ou le contrôle d'adresse est désactivé.
+ShippingLabelErrorVerifyIncomplete = Remplissez l'adresse, et le code postal ou la ville, avant de vérifier.
+ShippingLabelErrorVerifyKey = La Poste refuse la clé du contrôle d'adresse. Prévenez votre administrateur.
+ShippingLabelErrorVerifyQuota = La Poste refuse la demande : le nombre d'appels autorisés est dépassé, ou la clé ne donne pas accès à ControlAdresse. Prévenez votre administrateur.
+ShippingLabelErrorVerifyUnavailable = Le service d'adresses de La Poste est indisponible. Réessayez plus tard, ou enregistrez la fiche sans vérifier.
+ShippingLabelErrorVerifyExpired = Cette proposition n'est plus valable. Relancez la vérification.
+ShippingLabelErrorVerifyKeyFormat = La clé ne doit contenir ni espace, ni accent, et 255 caractères au plus.
 
 # Texts used by JavaScript
 ShippingLabelJsNoExtension = L'extension Brother b-PAC n'est pas détectée. Installez-la dans ce navigateur, puis rechargez la page.
