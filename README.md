@@ -164,7 +164,7 @@ On the printing computer:
 | Message | What to do |
 |---|---|
 | The Brother b-PAC extension was not found. Install it in this browser, then reload the page. | Install the b-PAC extension and reload. |
-| The extension cannot reach b-PAC. Install the 32-bit b-PAC client component on this computer. | Install the 32-bit client component. |
+| The extension cannot reach b-PAC. Quit the browser completely, reopen it and try again. If the error persists, install the 32-bit b-PAC client component on this computer. | b-PAC is missing or stops as it starts. In Edge, `edge://restart` quits everything and reopens the tabs; closing the window is not always enough. |
 | b-PAC did not answer within 15 seconds. Check the label printer before trying again. | See whether the label came out before trying again. |
 | Label printer "%s" is not installed on this computer. Choose another one. | Choose an installed label printer. |
 | Label printer "%s" is offline. Check its power supply and cable. | Check the power supply and the cable. |

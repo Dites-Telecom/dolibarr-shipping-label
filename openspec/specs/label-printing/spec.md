@@ -111,9 +111,9 @@ Le système MUST afficher un message propre à chaque cause d'échec détectable
 - **WHEN** l'extension Brother b-PAC n'est pas détectée dans le navigateur
 - **THEN** le message demande de l'installer et de recharger la page
 
-#### Scenario: Composant b-PAC absent
+#### Scenario: Composant b-PAC absent ou interrompu
 - **WHEN** l'extension répond mais ne peut pas joindre b-PAC
-- **THEN** le message demande d'installer le composant client b-PAC 32 bits
+- **THEN** le message demande de redémarrer complètement le navigateur, puis d'installer le composant client b-PAC 32 bits si l'erreur persiste
 
 #### Scenario: Imprimante introuvable
 - **WHEN** l'étiqueteuse choisie n'est plus installée au moment d'imprimer

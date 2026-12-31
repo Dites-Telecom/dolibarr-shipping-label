@@ -164,7 +164,7 @@ Sur le poste d'impression :
 | Message | Que faire |
 |---|---|
 | L'extension Brother b-PAC n'est pas détectée. Installez-la dans ce navigateur, puis rechargez la page. | Installez l'extension b-PAC et rechargez. |
-| L'extension ne peut pas joindre b-PAC. Installez le composant client b-PAC 32 bits sur ce poste. | Installez le composant client 32 bits. |
+| L'extension ne peut pas joindre b-PAC. Fermez complètement le navigateur, rouvrez-le et recommencez. Si l'erreur persiste, installez le composant client b-PAC 32 bits sur ce poste. | b-PAC est absent ou s'arrête au démarrage. Dans Edge, `edge://restart` ferme tout et rouvre les onglets ; fermer la fenêtre ne suffit pas toujours. |
 | b-PAC n'a pas répondu dans les 15 secondes. Vérifiez l'étiqueteuse avant de recommencer. | Regardez si l'étiquette est sortie avant de recommencer. |
 | L'étiqueteuse « %s » n'est pas installée sur ce poste. Choisissez-en une autre. | Choisissez une étiqueteuse installée. |
 | L'étiqueteuse « %s » est hors ligne. Vérifiez son alimentation et son câble. | Vérifiez l'alimentation et le câble. |

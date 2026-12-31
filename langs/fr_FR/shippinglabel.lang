@@ -107,7 +107,7 @@ ShippingLabelErrorNotModified = Ce modèle est déjà dans sa version d'origine.
 
 # Texts used by JavaScript
 ShippingLabelJsNoExtension = L'extension Brother b-PAC n'est pas détectée. Installez-la dans ce navigateur, puis rechargez la page.
-ShippingLabelJsNoComponent = L'extension ne peut pas joindre b-PAC. Installez le composant client b-PAC 32 bits sur ce poste.
+ShippingLabelJsNoComponent = L'extension ne peut pas joindre b-PAC. Fermez complètement le navigateur, rouvrez-le et recommencez. Si l'erreur persiste, installez le composant client b-PAC 32 bits sur ce poste.
 ShippingLabelJsTimeout = b-PAC n'a pas répondu dans les 15 secondes. Vérifiez l'étiqueteuse avant de recommencer.
 ShippingLabelJsPrinterMissing = L'étiqueteuse « %s » n'est pas installée sur ce poste. Choisissez-en une autre.
 ShippingLabelJsPrinterOffline = L'étiqueteuse « %s » est hors ligne. Vérifiez son alimentation et son câble.
