@@ -31,7 +31,7 @@ class modShippingLabel extends DolibarrModules
 		$this->description = 'ModuleShippingLabelDesc';
 		$this->editor_name = 'Dites Telecom';
 		$this->editor_url = '';
-		$this->version = '1.2.2';
+		$this->version = '1.3.0';
 		// Read by Dolibarr when an administrator looks for updates. Attached to each release by .github/workflows/release.yml.
 		$this->url_last_version = 'https://github.com/Dites-Telecom/dolibarr-shipping-label/releases/latest/download/version.txt';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
