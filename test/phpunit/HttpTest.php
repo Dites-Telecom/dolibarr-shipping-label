@@ -276,6 +276,24 @@ final class HttpTest extends TestCase
 		$this->assertSame($before, $read());
 	}
 
+	/** The contact of an individual is printed alone from its card, from a shipment and from the Tools menu. */
+	public function testContactOfAnIndividual(): void
+	{
+		$type = dol_getIdFromCode($GLOBALS['db'], 'TE_PRIVATE', 'c_typent', 'code', 'id');
+		$individual = Fixtures::company(array('name' => 'MARTIN', 'typent_id' => $type));
+		$contact = Fixtures::contact($individual, array('firstname' => 'Paul', 'lastname' => 'Martin', 'civility_code' => 'MR'));
+		$fields = self::address('sales', 'socid='.$individual->id.'&contactid='.$contact->id)['json']['fields'];
+		$replies = array(
+			self::label('sales', $contact->id, 'DK-22205', 'contact'),
+			self::label('reader', Fixtures::shipment($individual, $contact)->id),
+			self::free('sales', $fields),
+		);
+		foreach ($replies as $reply) {
+			$this->assertSame(200, $reply['status']);
+			$this->assertSame("Monsieur Paul Martin\nQUAI NORD\n59650 VILLENEUVE-D'ASCQ", $reply['json']['destinataire']);
+		}
+	}
+
 	public function testFreeLabelAccess(): void
 	{
 		// An internal user without any right may print, several times
