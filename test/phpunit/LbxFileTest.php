@@ -4,6 +4,7 @@
  */
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /** Reading and checking of .lbx files. */
@@ -27,6 +28,20 @@ final class LbxFileTest extends TestCase
 		$this->assertSame('100 × 62 mm', (new LbxFile($dir.'DK-22205.lbx'))->getSize());
 		$this->assertSame('90 × 38 mm', (new LbxFile($dir.'DK-11208.lbx'))->getSize());
 		$this->assertSame(array('destinataire', 'reference'), (new LbxFile($dir.'DK-22205.lbx'))->fields);
+	}
+
+	/** A long address line must be reduced, never wrapped: a street stays on one line. */
+	#[TestWith(array('DK-22205'))]
+	#[TestWith(array('DK-11208'))]
+	public function testAddressLinesStayWhole(string $name): void
+	{
+		$document = new DOMDocument();
+		$document->loadXML((string) file_get_contents('zip://'.dirname(__DIR__, 2).'/templates/'.$name.'.lbx#label.xml'));
+		$controls = (new DOMXPath($document))->query('//*[local-name()="text"][.//@objectName="destinataire"]/*[local-name()="textControl"]');
+		$this->assertCount(1, $controls);
+		$this->assertSame('FIXEDFRAME', $controls->item(0)->getAttribute('control'));
+		$this->assertSame('true', $controls->item(0)->getAttribute('shrink'));
+		$this->assertSame('false', $controls->item(0)->getAttribute('autoLF'));
 	}
 
 	public static function formats(): array
