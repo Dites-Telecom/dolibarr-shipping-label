@@ -107,7 +107,7 @@ ShippingLabelErrorNotModified = This template is already in its original version
 
 # Texts used by JavaScript
 ShippingLabelJsNoExtension = The Brother b-PAC extension was not found. Install it in this browser, then reload the page.
-ShippingLabelJsNoComponent = The extension cannot reach b-PAC. Install the 32-bit b-PAC client component on this computer.
+ShippingLabelJsNoComponent = The extension cannot reach b-PAC. Quit the browser completely, reopen it and try again. If the error persists, install the 32-bit b-PAC client component on this computer.
 ShippingLabelJsTimeout = b-PAC did not answer within 15 seconds. Check the label printer before trying again.
 ShippingLabelJsPrinterMissing = Label printer "%s" is not installed on this computer. Choose another one.
 ShippingLabelJsPrinterOffline = Label printer "%s" is offline. Check its power supply and cable.
