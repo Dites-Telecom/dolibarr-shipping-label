@@ -131,7 +131,7 @@ La détection, l'aperçu, le test et la vérification demandent b-PAC sur le pos
 | `DK-22205` | Rouleau continu de 62 mm, étiquette de 100 × 62 mm en paysage | Actif, par défaut |
 | `DK-11208` | Étiquettes prédécoupées de 38 × 90 mm | Inactif |
 
-**Modifier un modèle livré :** téléchargez-le depuis le panneau, modifiez-le dans P-touch Editor, enregistrez-le au format `.lbx` sous le même nom, puis redéposez-le et confirmez le remplacement. « Rétablir le modèle d'origine » annule vos modifications. Un modèle livré que vous avez modifié garde son format lors d'une mise à jour du module : rétablissez l'original pour obtenir le nouveau, par exemple `DK-22205` passé de 62 × 29 mm à 100 × 62 mm.
+**Modifier un modèle livré :** téléchargez-le depuis le panneau, modifiez-le dans P-touch Editor, enregistrez-le au format `.lbx` sous le même nom, puis redéposez-le et confirmez le remplacement. « Rétablir le modèle d'origine » annule vos modifications. Un modèle livré que vous avez modifié garde son format et ses réglages lors d'une mise à jour du module : rétablissez l'original pour obtenir le nouveau, par exemple `DK-22205`, passé de 62 × 29 mm à 100 × 62 mm, ou `DK-11208`, qui ne coupe plus en deux une ligne d'adresse trop longue.
 
 **Créer un modèle :** le plus simple est de partir d'une copie de `DK-22205`, dont le champ `destinataire` est déjà réglé, et de l'enregistrer sous un autre nom. Sinon :
 

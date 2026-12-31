@@ -131,7 +131,7 @@ Detection, preview, test and check need b-PAC on the computer. Settings can be s
 | `DK-22205` | 62 mm continuous roll, 100 × 62 mm label in landscape | Enabled, default |
 | `DK-11208` | 38 × 90 mm die-cut labels | Disabled |
 
-**Change a shipped template:** download it from the setup page, edit it in P-touch Editor, save it as `.lbx` under the same name, then upload it again and confirm the replacement. "Restore the original template" undoes your changes. A shipped template that you modified keeps its format when the module is updated: restore the original to get the new one, for example `DK-22205`, which went from 62 × 29 mm to 100 × 62 mm.
+**Change a shipped template:** download it from the setup page, edit it in P-touch Editor, save it as `.lbx` under the same name, then upload it again and confirm the replacement. "Restore the original template" undoes your changes. A shipped template that you modified keeps its format and settings when the module is updated: restore the original to get the new one, for example `DK-22205`, which went from 62 × 29 mm to 100 × 62 mm, or `DK-11208`, which no longer splits a long address line in two.
 
 **Create a template:** the easiest way is to start from a copy of `DK-22205`, whose `destinataire` field is already set up, and save it under another name. Otherwise:
 

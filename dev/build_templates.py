@@ -14,15 +14,14 @@ OUT = Path(__file__).resolve().parent.parent / "templates"
 
 # Sizes in points. "paper" is the media id used by the QL driver. For landscape labels, width and
 # height describe the roll and object positions use the rotated page.
+# The address is reduced until its longest line fits, never wrapped: La Poste wants the street on one line.
 TEMPLATES = {
-    # 62 mm continuous roll, cut at 100 mm. Text is reduced until its longest line fits, never wrapped:
-    # with 38 capitals, La Poste's limit, letters stay higher than the 2.5 mm it asks for.
+    # 62 mm continuous roll, cut at 100 mm. With 38 capitals, La Poste's limit, letters stay higher than
+    # the 2.5 mm it asks for.
     "DK-22205": dict(
-        wrap=False,
         paper=259, width=175.7, height=283.5, margins=(4.3, 8.4, 4.4, 8.4), orientation="landscape",
         address=(8.4, 4.3, 266.7, 145, 14), reference=(8.4, 154.3, 266.7, 17, 11)),
-    "DK-11208": dict(  # 38 x 90 mm die-cut labels
-        wrap=True,
+    "DK-11208": dict(  # 38 x 90 mm die-cut labels. With 38 capitals, letters stay higher than 2.3 mm.
         paper=272, width=107.7, height=255.1, margins=(4.3, 8.4, 4.4, 8.4), orientation="landscape",
         address=(8.4, 4.3, 238.3, 80, 14), reference=(8.4, 86.3, 238.3, 17, 11)),
 }
@@ -63,7 +62,7 @@ def label(t):
             f'<style:backGround x="{area[0]}pt" y="{area[1]}pt" width="{area[2]:.1f}pt" '
             f'height="{area[3]:.1f}pt" brushStyle="NULL" brushId="0" color="#000000" '
             f'backColor="#FFFFFF"/><pt:objects>'
-            f'{text("destinataire", 0, t["address"], False, "LEFT", "Destinataire", t["wrap"])}'
+            f'{text("destinataire", 0, t["address"], False, "LEFT", "Destinataire", wrap=False)}'
             f'{text("reference", 1, t["reference"], True, "RIGHT", "Reference")}'
             f'</pt:objects></style:sheet></pt:body></pt:document>')
 
