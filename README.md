@@ -153,7 +153,7 @@ The address is printed according to the [rules of La Poste](https://aide.laposte
 | Town | Capitals, without accents or punctuation | Capitals |
 | Country, if different from that of your company | Capitals | Capitals |
 
-Apostrophes, hyphens, slashes and the "&" sign are kept. La Poste allows 6 lines in France, 7 abroad, and 38 characters per line: beyond that, the address is printed in full. Only the "Print labels" page warns about a line that is too long.
+Each punctuation mark becomes a space, apostrophes and hyphens included, as required by the [mail guide of La Poste](https://www.laposte.fr/entreprise-collectivites/sites/default/files/tools-services/Guide_Courrier_2025_0.pdf) (in French): `59650 Villeneuve-d'Ascq` becomes `59650 VILLENEUVE D ASCQ`. La Poste allows 6 lines in France, 7 abroad, and 38 characters per line: beyond that, the address is printed in full. Only the "Print labels" page warns about a line that is too long.
 
 ## Error messages
 

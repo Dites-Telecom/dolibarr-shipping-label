@@ -150,7 +150,7 @@ final class HttpTest extends TestCase
 			$reply = self::label($profile, self::$shipment->id);
 			$this->assertSame(200, $reply['status']);
 			$this->assertSame(array(
-				'destinataire' => "Client HTTP\n12 RUE DE L'EGLISE\n59000 LILLE", 'reference' => self::$shipment->ref,
+				'destinataire' => "Client HTTP\n12 RUE DE L EGLISE\n59000 LILLE", 'reference' => self::$shipment->ref,
 			), $reply['json']);
 		}
 	}
@@ -203,9 +203,9 @@ final class HttpTest extends TestCase
 		$company = Fixtures::company(array('name' => 'Client Adresse'));
 		$contact = Fixtures::contact($company, array('firstname' => 'Hélène', 'lastname' => 'Martin'));
 		$reply = self::label('sales', $company->id, 'DK-22205', 'societe');
-		$this->assertSame(array('destinataire' => "Client Adresse\n12 RUE DE L'EGLISE\n59000 LILLE", 'reference' => ''), $reply['json']);
+		$this->assertSame(array('destinataire' => "Client Adresse\n12 RUE DE L EGLISE\n59000 LILLE", 'reference' => ''), $reply['json']);
 		$reply = self::label('sales', $contact->id, 'DK-22205', 'contact');
-		$this->assertSame("Client Adresse\nHélène Martin\nQUAI NORD\n59650 VILLENEUVE-D'ASCQ", $reply['json']['destinataire']);
+		$this->assertSame("Client Adresse\nHélène Martin\nQUAI NORD\n59650 VILLENEUVE D ASCQ", $reply['json']['destinataire']);
 
 		$this->assertSame(200, self::label('nocontact', $company->id, 'DK-22205', 'societe')['status']);
 		$this->assertSame(403, self::label('nocontact', $contact->id, 'DK-22205', 'contact')['status']);
@@ -290,7 +290,7 @@ final class HttpTest extends TestCase
 		);
 		foreach ($replies as $reply) {
 			$this->assertSame(200, $reply['status']);
-			$this->assertSame("Monsieur Paul Martin\nQUAI NORD\n59650 VILLENEUVE-D'ASCQ", $reply['json']['destinataire']);
+			$this->assertSame("Monsieur Paul Martin\nQUAI NORD\n59650 VILLENEUVE D ASCQ", $reply['json']['destinataire']);
 		}
 	}
 
@@ -301,7 +301,7 @@ final class HttpTest extends TestCase
 		foreach (array(1, 2) as $time) {
 			$reply = self::free('other', array(), $match[1]);
 			$this->assertSame(200, $reply['status'], (string) $time);
-			$this->assertStringEndsWith("Hélène Martin\n12 RUE DE L'EGLISE\n59650 VILLENEUVE-D'ASCQ", $reply['json']['destinataire']);
+			$this->assertStringEndsWith("Hélène Martin\n12 RUE DE L EGLISE\n59650 VILLENEUVE D ASCQ", $reply['json']['destinataire']);
 			$this->assertSame('', $reply['json']['reference']);
 		}
 		$this->assertSame(403, self::free('other', array(), '')['status']);

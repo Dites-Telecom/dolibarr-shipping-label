@@ -75,7 +75,7 @@ ShippingLabelRollOnlyOne = Automatique : %s, seul modèle actif
 ShippingLabelOptions = Options d'impression
 ShippingLabelCopies = Nombre d'exemplaires (1 à 10)
 ShippingLabelAutoCut = Coupe automatique
-ShippingLabelSampleAddress = Société Exemple|À l'attention de Mme Hélène Durand|12 RUE DE L'EGLISE|59000 LILLE
+ShippingLabelSampleAddress = Société Exemple|À l'attention de Mme Hélène Durand|12 RUE DE L EGLISE|59000 LILLE
 
 # Server errors
 ShippingLabelErrorDenied = Vous n'avez pas accès à cette expédition.

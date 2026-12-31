@@ -39,14 +39,14 @@ final class AddressTest extends TestCase
 	public function testThirdparty(): void
 	{
 		$company = Fixtures::company(array('name' => 'Société Générale', 'address' => '12, rue de l\'Église', 'zip' => '59650', 'town' => 'Villeneuve-d\'Ascq'));
-		$this->assertSame(array('Société Générale', '12 RUE DE L\'EGLISE', '59650 VILLENEUVE-D\'ASCQ'), $this->record($company));
+		$this->assertSame(array('Société Générale', '12 RUE DE L EGLISE', '59650 VILLENEUVE D ASCQ'), $this->record($company));
 	}
 
 	public function testContactOfAThirdparty(): void
 	{
 		$contact = new Contact($GLOBALS['db']);
 		$contact->fetch(Fixtures::contact(Fixtures::company(array('name' => 'Client')), array('lastname' => 'Martin'))->id);
-		$this->assertSame(array('Client', 'Hélène Martin', 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ'), $this->record($contact));
+		$this->assertSame(array('Client', 'Hélène Martin', 'QUAI NORD', '59650 VILLENEUVE D ASCQ'), $this->record($contact));
 	}
 
 	public function testContactOfAnIndividual(): void
@@ -54,11 +54,11 @@ final class AddressTest extends TestCase
 		global $db, $langs;
 		$individual = Fixtures::company(array('name' => 'MARTIN', 'typent_id' => dol_getIdFromCode($db, 'TE_PRIVATE', 'c_typent', 'code', 'id')));
 		$this->assertSame('TE_PRIVATE', $individual->typent_code);
-		$this->assertSame(array('MARTIN', '12 RUE DE L\'EGLISE', '59000 LILLE'), $this->record($individual));
+		$this->assertSame(array('MARTIN', '12 RUE DE L EGLISE', '59000 LILLE'), $this->record($individual));
 
 		$contact = new Contact($db);
 		$contact->fetch(Fixtures::contact($individual, array('firstname' => 'Paul', 'lastname' => 'Martin', 'civility_code' => 'MR'))->id);
-		$expected = array('Monsieur Paul Martin', 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ');
+		$expected = array('Monsieur Paul Martin', 'QUAI NORD', '59650 VILLENEUVE D ASCQ');
 		$this->assertSame($expected, $this->record($contact));
 		$this->assertSame($expected, $this->free(ShippingLabelAddress::fromRecord($individual, $contact, $langs)));	// Same label from the Tools menu
 
@@ -78,7 +78,7 @@ final class AddressTest extends TestCase
 	{
 		$contact = new Contact($GLOBALS['db']);
 		$contact->fetch(Fixtures::contact(new Societe($GLOBALS['db']), array('socid' => 0, 'lastname' => 'Seul'))->id);
-		$this->assertSame(array('Hélène Seul', 'QUAI NORD', '59650 VILLENEUVE-D\'ASCQ'), $this->record($contact));
+		$this->assertSame(array('Hélène Seul', 'QUAI NORD', '59650 VILLENEUVE D ASCQ'), $this->record($contact));
 	}
 
 	public function testContactWithoutCountryUsesTheOneOfItsThirdparty(): void
@@ -109,7 +109,7 @@ final class AddressTest extends TestCase
 	public function testPerson(): void
 	{
 		$lines = $this->free(array('apartment' => 'Apt. 4', 'company' => 'Ignorée', 'recipient' => 'Ignoré'));
-		$this->assertSame(array('Madame Hélène Martin', 'APT 4', '12 RUE DE L\'EGLISE', '59650 VILLENEUVE-D\'ASCQ'), $lines);
+		$this->assertSame(array('Madame Hélène Martin', 'APT 4', '12 RUE DE L EGLISE', '59650 VILLENEUVE D ASCQ'), $lines);
 	}
 
 	public function testSixLinesAtMostInFrance(): void
@@ -122,7 +122,7 @@ final class AddressTest extends TestCase
 	public function testCompany(): void
 	{
 		$lines = $this->free(array('kind' => 'company', 'company' => 'Société Générale d\'Équipement', 'recipient' => 'Service Qualité', 'apartment' => 'Apt 4', 'building' => ' Résidence  du Parc '));
-		$this->assertSame(array('Société Générale d\'Équipement', 'Service Qualité', 'RESIDENCE DU PARC', '12 RUE DE L\'EGLISE', '59650 VILLENEUVE-D\'ASCQ'), $lines);
+		$this->assertSame(array('Société Générale d\'Équipement', 'Service Qualité', 'RESIDENCE DU PARC', '12 RUE DE L EGLISE', '59650 VILLENEUVE D ASCQ'), $lines);
 	}
 
 	public function testForeignAddress(): void

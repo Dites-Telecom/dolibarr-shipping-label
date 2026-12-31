@@ -186,16 +186,16 @@ class ShippingLabelContent
 
 	/**
 	 * @param string $text Text
-	 * @return string Same lines in capitals, without accents nor punctuation except ' - / and &
+	 * @return string Same lines in capitals, without accents nor punctuation
 	 */
 	private static function toPostalCapitals($text)
 	{
-		$text = strtr($text, array('œ' => 'oe', 'Œ' => 'OE', 'æ' => 'ae', 'Æ' => 'AE', '’' => "'", '‘' => "'", '–' => '-', '—' => '-'));
+		$text = strtr($text, array('œ' => 'oe', 'Œ' => 'OE', 'æ' => 'ae', 'Æ' => 'AE'));
 		// "B.P. 18" becomes "BP 18", while any other dot separates words: "St.Martin" becomes "St Martin".
 		$text = preg_replace_callback('/(?<!\pL)\pL(?:\.\pL)+(?!\pL)\.?/u', static function ($match) {
 			return str_replace('.', '', $match[0]).' ';
 		}, $text);
-		$text = preg_replace("~(?!['/&-])\pP~u", ' ', $text);
+		$text = preg_replace('/\pP/u', ' ', $text);	// Hyphens and apostrophes too: "VILLENEUVE D ASCQ"
 		$text = preg_replace('/\h+/u', ' ', $text);
 		return mb_strtoupper(dol_string_unaccent($text), 'UTF-8');
 	}

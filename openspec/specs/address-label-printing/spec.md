@@ -105,7 +105,7 @@ Le système MUST écrire l'adresse et le pays selon les mêmes règles que l'ét
 
 #### Scenario: Adresse en France
 - **WHEN** l'adresse du tiers est `12, rue de l'Église`, `59650 Villeneuve-d'Ascq`
-- **THEN** l'étiquette porte `12 RUE DE L'EGLISE`, puis `59650 VILLENEUVE-D'ASCQ`
+- **THEN** l'étiquette porte `12 RUE DE L EGLISE`, puis `59650 VILLENEUVE D ASCQ`
 
 #### Scenario: Adresse à l'étranger
 - **WHEN** la société configurée est en France et le contact en Allemagne, à `Königstraße 5`, `70173 Köln`
